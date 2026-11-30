@@ -587,10 +587,25 @@ def split_punct(w):
     return w[:a], w[a:b], w[b:]
 
 
+# Собственные номера слов без номера Стронга (data-src/lxx/lemmas.json, их делает scripts/lxx_own_lemmas.py):
+# «G6000+» — расширенный Стронг STEP Bible, «L0001…» — собственный. Нет файла — слова остаются без номера, как раньше
+OWN = {}
+
+
+def load_own(src):
+    p = src / "lemmas.json"
+    if p.exists():
+        for e in json.loads(p.read_text(encoding="utf-8")):
+            OWN[bare(e["lemma"])] = e["id"]
+        log(f"собственные номера лемм: {len(OWN)}")
+
+
 def markup(row):
     out = []
-    for w, _, s in row:
+    for w, k, s in row:
         lead, core, trail = split_punct(w)
+        if not s and k and OWN:
+            s = OWN.get(bare(k.split(".")[0]))
         out.append(f"{lead}{{{core}|{s}}}{trail}" if s else w)
     return " ".join(out)
 
@@ -629,6 +644,7 @@ def main():
     log(f"Свит: {len(verses)} стихов, {sum(len(w) for *_, w in verses)} слов")
     lem = lemmatize(verses, src)
     log("леммы готовы")
+    load_own(src)
 
     rst = json.loads((MOD / "rst-dc.json").read_text(encoding="utf-8"))
     syn = {b["id"]: b for b in rst["books"]}
