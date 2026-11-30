@@ -2047,15 +2047,15 @@
    "title": "Слова Септуагинты, которых нет у Стронга: имена и редкие слова",
    "description": "Статьи к словам греческого Ветхого Завета (модуль «Септуагинта»), у которых нет номера в словаре Стронга: имена и слова, встречающиеся только в Септуагинте. Номера: расширенный Стронг STEP Bible (G6000 и выше) или собственный (L0001…). Русские значения составлены для AO Bible.",
    "language": "ru",
-   "version": "1.0",
+   "version": "1.1",
    "author": "AO Bible; на основе LSJ (Perseus Digital Library), STEP Bible (Tyndale House), Open Scriptures",
    "source": "https://github.com/PerseusDL/lexica; https://lsj.gr; https://github.com/STEPBible/STEPBible-Data; https://github.com/openscriptures/GreekResources",
    "license": "CC BY-SA 4.0: английские значения — LSJ (Perseus Digital Library, CC BY-SA 4.0) и TBESG (STEP Bible, CC BY 4.0); леммы — Open Scriptures (CC BY 4.0); русские значения и собственные номера — AO Bible, на тех же условиях",
    "dictionaryKind": "strongs",
    "url": "lxx-lemmas.json",
    "urlGz": "lxx-lemmas.json.gz",
-   "size": 852889,
-   "sizeGz": 222176,
+   "size": 1182705,
+   "sizeGz": 282980,
    "added": "2026-11-30"
   },
   {
