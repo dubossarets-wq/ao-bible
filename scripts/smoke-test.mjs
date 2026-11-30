@@ -319,7 +319,7 @@ async function run(label, viewport, isMobile) {
   await page.click(menuItem('Настройки'));
   await page.click('.pref-row:has-text("Обновления")');
   await page.click('.pref-row:has-text("Версии приложения")');
-  await page.waitForSelector('.version', { timeout: 10000 });
+  await page.waitForSelector('ul.versions:not(.backups) .version', { timeout: 10000 }); // именно основной список: резервные копии появляются раньше, и проверка читала пустой список
   const vers = await page.$$eval('ul.versions:not(.backups) .version', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check(`${label}: список версий с датами`, vers.length === 3 && vers[0].includes('Тестовая новая версия') && vers[0].includes('последняя') && vers[1].includes('установлена') && vers[2].includes('Откатиться'), vers.map((v) => v.slice(0, 60)).join(' | '));
   await page.screenshot({ path: `${shots}/${label}-7d-versions.png` });

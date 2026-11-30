@@ -688,7 +688,7 @@ def main():
             "4 Маккавейской, Псалмов Соломона и Од нет. Нумерация переведена в синодальную (таблица STEPBible TVTMS и SWORD, "
             "сверка по содержанию стихов); добавления Септуагинты с буквенными стихами (3 Цар 2:35a и т. п.) — в своём "
             "основном стихе. Номера Стронга — по леммам Open Scriptures; у слов, которых нет в Новом Завете, номера нет."),
-        "version": "Swete 1909–1930; eliranwong/LXX-Swete-1930 (git)",
+        "version": "Swete 1909–1930; eliranwong/LXX-Swete-1930 (git); номера слов: расширенный Стронг и L (30.11.2026)",
         "author": ("Henry Barclay Swete (издание); оцифровка — Pasquale Amicarelli, Eliran Wong; леммы — Open Scriptures "
                    "Septuagint Project; таблица нумерации — STEPBible (Tyndale House)"),
         "source": ("https://github.com/eliranwong/LXX-Swete-1930; https://github.com/openscriptures/GreekResources; "
