@@ -60,42 +60,6 @@
    "url": "api/5b888a42e2d9a89d-01.json"
   },
   {
-   "id": "api-e1c5cd49c0757432-01",
-   "type": "bible",
-   "name": "PKP",
-   "title": "Piibel Kõigile",
-   "description": "Protestant",
-   "language": "et",
-   "license": "API.Bible",
-   "source": "https://api.bible",
-   "online": {
-    "api": "e1c5cd49c0757432-01",
-    "dbl": "e1c5cd49c0757432"
-   },
-   "scope": [
-    "nt"
-   ],
-   "url": "api/e1c5cd49c0757432-01.json"
-  },
-  {
-   "id": "api-d99e396356fd66fe-01",
-   "type": "bible",
-   "name": "KHNNT",
-   "title": "खांदेशी बाइबिल (Khandesi Bible)",
-   "description": "खांदेशी नया नियम",
-   "language": "khn",
-   "license": "API.Bible",
-   "source": "https://api.bible",
-   "online": {
-    "api": "d99e396356fd66fe-01",
-    "dbl": "d99e396356fd66fe"
-   },
-   "scope": [
-    "nt"
-   ],
-   "url": "api/d99e396356fd66fe-01.json"
-  },
-  {
    "id": "hao-aab_wft",
    "type": "bible",
    "name": "ABT",

@@ -2665,31 +2665,6 @@
    "added": "2026-10-26"
   },
   {
-   "id": "vin-interlinear",
-   "type": "bible",
-   "name": "Подстрочник (Винокуров)",
-   "title": "Подстрочный перевод греческого текста Нового Завета А. Винокурова",
-   "description": "Русские слова — подстрочный перевод А. Винокурова (с разрешения автора). Греческий текст — SBLGNT (ближайший свободный к тексту UBS, с которого сделан перевод); в немногих стихах, где лучше совпадает, — Вескотт — Хорт (1881) или византийский (Робинсон — Пирпонт, 2018). Слова идут в порядке греческого текста; квадратные скобки — слова, добавленные для связности русской фразы; точка «·» — слово без русского перевода (например, артикль).",
-   "language": "ru",
-   "version": "2015 / SBLGNT",
-   "author": "Алексей Винокуров (русские слова подстрочника, 2015); греческий текст — SBLGNT (Society of Biblical Literature, Logos Bible Software), Westcott — Hort 1881, Robinson — Pierpont 2018",
-   "source": "https://azbyka.ru/biblia/podstrochnik",
-   "license": "Русские слова А. Винокурова — с разрешения автора, для бесплатного некоммерческого приложения; греческий текст — SBLGNT, CC BY 4.0 (Society of Biblical Literature, Logos Bible Software; разметка Стронга — STEPBible.org, Tyndale House Cambridge, CC BY 4.0), Westcott — Hort 1881 и Robinson — Pierpont 2018 — Public Domain",
-   "features": {
-    "strongs": true,
-    "interlinear": true
-   },
-   "versification": "synodal",
-   "url": "vin-interlinear.json",
-   "urlGz": "vin-interlinear.json.gz",
-   "size": 4362932,
-   "sizeGz": 928559,
-   "scope": [
-    "nt"
-   ],
-   "added": "2026-10-19"
-  },
-  {
    "id": "bible-places",
    "type": "maps",
    "name": "Места",
@@ -2752,6 +2727,31 @@
     "nt"
    ],
    "added": "2026-11-03"
+  },
+  {
+   "id": "vin-interlinear",
+   "type": "bible",
+   "name": "Подстрочник (Винокуров)",
+   "title": "Подстрочный перевод греческого текста Нового Завета А. Винокурова",
+   "description": "Русские слова — подстрочный перевод А. Винокурова (с разрешения автора). Греческий текст — SBLGNT (ближайший свободный к тексту UBS, с которого сделан перевод); в немногих стихах, где лучше совпадает, — Вескотт — Хорт (1881) или византийский (Робинсон — Пирпонт, 2018). Слова идут в порядке греческого текста; квадратные скобки — слова, добавленные для связности русской фразы; точка «·» — слово без русского перевода (например, артикль).",
+   "language": "ru",
+   "version": "2015 / SBLGNT",
+   "author": "Алексей Винокуров (русские слова подстрочника, 2015); греческий текст — SBLGNT (Society of Biblical Literature, Logos Bible Software), Westcott — Hort 1881, Robinson — Pierpont 2018",
+   "source": "https://azbyka.ru/biblia/podstrochnik",
+   "license": "Русские слова А. Винокурова — с разрешения автора, для бесплатного некоммерческого приложения; греческий текст — SBLGNT, CC BY 4.0 (Society of Biblical Literature, Logos Bible Software; разметка Стронга — STEPBible.org, Tyndale House Cambridge, CC BY 4.0), Westcott — Hort 1881 и Robinson — Pierpont 2018 — Public Domain",
+   "features": {
+    "strongs": true,
+    "interlinear": true
+   },
+   "versification": "synodal",
+   "url": "vin-interlinear.json",
+   "urlGz": "vin-interlinear.json.gz",
+   "size": 4362932,
+   "sizeGz": 928559,
+   "scope": [
+    "nt"
+   ],
+   "added": "2026-10-19"
   }
  ]
 }
