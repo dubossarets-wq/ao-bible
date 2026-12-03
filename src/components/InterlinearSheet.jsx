@@ -6,15 +6,14 @@
 // В обоих Заветах есть и вкладка «Вульгата»: латинские слова (Климентина) слева направо, под словом — его начальная
 // форма и значение по словарю (бледным). Записей чтения и номеров Стронга у Вульгаты нет.
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, Volume2, Square } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsUpDown, Loader2, Volume2, Square } from 'lucide-react';
 import BottomSheet from './BottomSheet.jsx';
 import { useApp } from '../App.jsx';
 import { getBook, getVerse, errorText } from '../core/modules.js';
 import { plainText } from '../core/verseMarkup.js';
 import { formatRef, testamentOf } from '../core/books.js';
-import { ensureOriginal, origInterlinear, originalFor, vinInterlinear, lxxInterlinear, LXX, vulgInterlinear, VULG } from '../core/interlinear.js';
+import { ensureOriginal, origInterlinear, originalFor, vinInterlinear, lxxInterlinear, LXX, vulgInterlinear, VULG, VIN_OT } from '../core/interlinear.js';
 import { usePersistentState } from '../core/storage.js';
-import { Segmented } from './ui.jsx';
 import { translit } from '../core/translit.js';
 import { verseAudio, playSegment, stopVerse, wordStarts, ORIG_AUDIO } from '../core/origAudio.js';
 import { t } from '../core/i18n.js';
@@ -180,29 +179,25 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
       {state.status === 'error' && <p className="warn">{state.message}</p>}
       {state.status === 'ok' && (
         <>
-          {ot ? (
-            <Segmented
-              id="il-source-ot"
-              value={vulg ? 'vulg' : lxx ? 'lxx' : 'heb'}
-              onChange={setOtSource}
-              options={[
-                ['heb', t('Еврейский')],
-                ['lxx', t('Септуагинта')],
-                ['vulg', t('Вульгата')],
-              ]}
-            />
-          ) : (
-            <Segmented
-              id="il-source"
-              value={vulg ? 'vulg' : vin ? 'vin' : 'syn'}
-              onChange={setSource}
-              options={[
-                ['syn', t('Синодальный')],
-                ['vin', t('Винокуров')],
-                ['vulg', t('Вульгата')],
-              ]}
-            />
-          )}
+          {/* выбор перевода — строкой с меню, как «Тип модуля» в библиотеке */}
+          <label className="il-source">
+            <span>{t('Перевод')}</span>
+            {ot ? (
+              <select id="il-source-ot" value={vulg ? 'vulg' : lxx ? 'lxx' : 'heb'} onChange={(e) => setOtSource(e.target.value)}>
+                <option value="heb">{t('Еврейский')}</option>
+                {/* Ветхий Завет: под словами Септуагинты — тот же Винокуров, что и в Новом */}
+                <option value="lxx">{VIN_OT.has(ref.book) ? t('Винокуров') : t('Септуагинта')}</option>
+                <option value="vulg">{t('Вульгата')}</option>
+              </select>
+            ) : (
+              <select id="il-source" value={vulg ? 'vulg' : vin ? 'vin' : 'syn'} onChange={(e) => setSource(e.target.value)}>
+                <option value="syn">{t('Синодальный')}</option>
+                <option value="vin">{t('Винокуров')}</option>
+                <option value="vulg">{t('Вульгата')}</option>
+              </select>
+            )}
+            <ChevronsUpDown size={17} />
+          </label>
           {state.ru && <blockquote className="xref-source">{state.ru}</blockquote>}
           {noAudio && <p className="muted small">{t('Записи этого стиха пока нет.')}</p>}
           {!state.words.length && <p className="muted">{t('В оригинале этого стиха нет.')}</p>}

@@ -508,6 +508,9 @@ async function run(label, viewport, isMobile) {
   await page.waitForSelector('.sheet', { state: 'detached' });
 
   // Стих в верхней панели меняется сразу при прокрутке (без ожидания)
+  // Сначала в начало главы: из конца главы прокручивать вниз некуда, и номер стиха не может смениться
+  await page.evaluate(() => { document.querySelector('.pane-slot.first .scroller').scrollTop = 0; });
+  await page.waitForTimeout(600);
   const liveBefore = await page.textContent('.pane-slot.first .tb-ref');
   await page.evaluate(() => { const sc = document.querySelector('.pane-slot.first .scroller'); sc.scrollTop += 900; });
   await page.waitForTimeout(80);

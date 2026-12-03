@@ -2463,3 +2463,11 @@ html.is-android .tab-pill { bottom: calc(6px + env(safe-area-inset-bottom, 0px))
 .sv-fmt-bar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 .64rem/1.2 var(--font-ui); }
 .sv-fmt-bar button.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .sv-fmt-bar button:disabled { opacity: .35; cursor: default; }
+
+/* Подстрочник: выбор перевода строкой с меню */
+.il-source { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px 0 18px; margin-bottom: 10px; border-radius: 26px; background: var(--panel); color: var(--accent); }
+.il-source span { flex: 1; color: var(--text); }
+.il-source select { appearance: none; -webkit-appearance: none; border: 0; background: none; color: var(--accent); font: inherit; text-align: right; text-align-last: right; padding: 12px 0; cursor: pointer; outline: none; }
+.il-source select option { color: var(--text); background: var(--bg); }
+.il-source select:focus-visible { text-decoration: underline; }
+.il-source svg { flex: none; pointer-events: none; }

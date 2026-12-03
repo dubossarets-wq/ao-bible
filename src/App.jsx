@@ -241,6 +241,21 @@ export default function App() {
       .catch(() => save('lateStarter', done));
   }, [modules, bibles.length]);
 
+  // Подстрочник Винокурова — один модуль на оба Завета: прежняя копия (только Новый Завет) обновляется сама
+  const vinChecked = useRef(false);
+  useEffect(() => {
+    const have = modules?.find((m) => m.id === 'vin-interlinear');
+    if (!have || vinChecked.current) return;
+    vinChecked.current = true;
+    repo
+      .fetchCatalog()
+      .then((cat) => {
+        const e = cat.find((c) => c.id === have.id);
+        if (e && !e.unavailable && e.version && have.catalogVersion && e.version !== have.catalogVersion) return repo.installFromCatalog(e);
+      })
+      .catch(() => {}); // нет сети — повторим при следующем запуске
+  }, [modules]);
+
   const merging = useRef(false);
   // После обновления — один раз «Что нового» (когда приложение готово и не открыто другое окно)
   const ready0 = modules !== null && bibles.length > 0;
