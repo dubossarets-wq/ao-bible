@@ -140,7 +140,9 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
   const subtitle = vulg
     ? t('Вульгата (Климентина) · значения по словарю')
     : lxx
-    ? t('Септуагинта (Свит) · значения по словарю')
+    ? state.words?.some((w) => !w.guess)
+      ? t('Септуагинта (Свит) · А. Винокуров')
+      : t('Септуагинта (Свит) · значения по словарю')
     : hebrew
       ? t('Еврейский текст (OSHB) · синодальный')
       : vin
@@ -204,7 +206,7 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
           {state.ru && <blockquote className="xref-source">{state.ru}</blockquote>}
           {noAudio && <p className="muted small">{t('Записи этого стиха пока нет.')}</p>}
           {!state.words.length && <p className="muted">{t('В оригинале этого стиха нет.')}</p>}
-          {(lxx || vulg) && state.words.length > 0 && <p className="muted small">{t('Под словами — значения по словарю, а не перевод.')}</p>}
+          {(vulg || (lxx && state.words.every((w) => w.guess))) && state.words.length > 0 && <p className="muted small">{t('Под словами — значения по словарю, а не перевод.')}</p>}
           <div className={`il-grid ${hebrew ? 'hebrew' : vulg ? 'latin' : 'greek'}`} dir={hebrew ? 'rtl' : 'ltr'}>
             {state.words.map((w, i) => (
               <div key={i} className={`il-cell ${i === cur ? 'speaking' : ''}`}>
@@ -232,8 +234,8 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
               </div>
             ))}
           </div>
-          {vin && <p className="sheet-hint">{t('Подстрочник А. Винокурова — с разрешения автора. Под словом: чтение, перевод и номер Стронга.')}</p>}
-          {lxx && <p className="sheet-hint">{t('Септуагинта — греческий Ветхий Завет (изд. Г. Б. Свита). Под словом: чтение, значение и номер Стронга. Нажмите на слово — откроется словарь.')}</p>}
+          {vin && <p className="sheet-hint">{t('Подстрочный перевод Нового Завета А. Винокурова.')}</p>}
+          {lxx && <p className="sheet-hint">{state.words.some((w) => !w.guess) ? t('Септуагинта — греческий Ветхий Завет (изд. Г. Б. Свита). Под словом: чтение, подстрочный перевод А. Винокурова и номер Стронга. Нажмите на слово — откроется словарь.') : t('Септуагинта — греческий Ветхий Завет (изд. Г. Б. Свита). Под словом: чтение, значение и номер Стронга. Нажмите на слово — откроется словарь.')}</p>}
           {vulg && <p className="sheet-hint">{t('Вульгата — латинская Библия бл. Иеронима (Климентинское издание). Под словом: начальная форма и значение. Значения — из Викисловаря (CC BY-SA 4.0), формы — по Collatinus.')}</p>}
           {/* не hidden: у .sheet-hint свой display, атрибут hidden его не перебивает */}
           {!vin && !lxx && !vulg && (

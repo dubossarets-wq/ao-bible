@@ -139,8 +139,8 @@ async function ensureModule(id, onProgress) {
   return true;
 }
 
-// Подстрочник А. Винокурова (Новый Завет, с разрешения автора): слова в порядке византийского текста (Робинсон — Пирпонт),
-// под каждым — русское слово Винокурова. Модуль ставится сам при первом открытии вкладки.
+// Подстрочник А. Винокурова (вкладка Нового Завета; книги Ветхого Завета того же модуля — во вкладке Септуагинты):
+// под каждым греческим словом — русское слово Винокурова. Модуль ставится сам при первом открытии вкладки.
 export const VIN = 'vin-interlinear';
 export async function vinInterlinear(ref) {
   if (testamentOf(ref.book) !== 'NT') return null;
@@ -172,20 +172,37 @@ export async function vulgInterlinear(ref, onProgress) {
 
 // Подстрочник Ветхого Завета по Септуагинте (издание Свита, модуль ставится сам при первом выборе): греческие слова
 // в порядке LXX, под каждым — значение по номеру Стронга. Значение подбирается по словам синодального стиха: из
-// вариантов перевода этого слова в синодальном Новом Завете («Симфония RST+») берётся тот, что есть в стихе (сначала
-// точное совпадение, затем — то же слово в другой форме); если в стихе такого нет — самый частый вариант или начало
-// статьи русского словаря Стронга. Это значение по словарю, а не перевод Септуагинты, поэтому оно всегда бледное (guess).
+// вариантов перевода этого номера в синодальном Новом Завете («Симфония RST+») берётся тот, что есть в стихе, иначе —
+// самый частый или начало статьи русского словаря Стронга (бледным). Где есть подстрочный перевод А. Винокурова —
+// под словами его слова.
 export const LXX = 'lxx-swete';
 const SYNODAL = ['rst-plus', 'rst', 'rst-dc'];
 const ru = (s) => s.toLowerCase().replace(/ё/g, 'е');
-const near = (a, b) => {
-  if (a === b) return true;
-  const n = Math.min(a.length, b.length);
-  if (n < 3) return false;
-  let p = 0;
-  while (p < n && a[p] === b[p]) p++;
-  return p >= 3 && p >= n - 2;
-};
+// Книги Ветхого Завета, для которых в модуле Винокурова есть подстрочный перевод (слова идут как у Свита)
+export const VIN_OT = new Set(['Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Ruth', 'Ezra', 'Tob', 'Jdt', 'Esth', 'Eccl', 'Song', 'Isa', 'Lam', 'EpJer', 'Bar', 'Dan', 'Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal']);
+
+// Русские слова Винокурова для стиха Септуагинты (по порядку слов); null — перевода нет. Модуль ставится сам,
+// прежний (только с Новым Заветом) — обновляется
+async function vinGlosses(ref, count, onProgress) {
+  if (!VIN_OT.has(ref.book)) return null;
+  try {
+    let raw = await getVerse(VIN, ref).catch(() => null);
+    if (raw == null) {
+      const have = (await listModules()).find((m) => m.id === VIN);
+      const entry = (await fetchCatalog()).find((c) => c.id === VIN);
+      if (!entry || (have && have.catalogVersion === entry.version)) return null;
+      await installFromCatalog(entry, onProgress);
+      raw = await getVerse(VIN, ref);
+    }
+    if (raw == null) return null;
+    const g = tokenize(raw)
+      .filter((tk) => tk.kind === 'w')
+      .map((tk) => (tk.text === '·' ? '' : tk.text));
+    return g.length === count && g.some(Boolean) ? g : null;
+  } catch {
+    return null; // нет сети — останутся значения по словарю
+  }
+}
 
 export async function lxxInterlinear(ref, onProgress) {
   if (testamentOf(ref.book) !== 'OT') return null;
@@ -211,12 +228,14 @@ export async function lxxInterlinear(ref, onProgress) {
     .filter((tk) => tk.kind === 'w')
     .map((tk) => ({ text: tk.text, key: ru(tk.text), used: false }));
   const [sym, dict] = await Promise.all([getPayload('rst-symphony').catch(() => null), getPayload('strongs-ru-greek').catch(() => null)]);
-  const options = (num) =>
-    (ALIASES.get(num) || [num])
-      .flatMap((n) => sym?.entries?.[n]?.renderings || [])
-      .sort((a, b) => b[1] - a[1])
+  const options = (num) => {
+    const all = (ALIASES.get(num) || [num]).flatMap((n) => sym?.entries?.[n]?.renderings || []).sort((a, b) => b[1] - a[1]);
+    const top = all[0]?.[1] || 0; // только основные варианты: не реже 10 % от самого частого
+    return all
+      .filter(([, c]) => top <= 0 || c >= top * 0.1)
       .map(([r]) => ru(r.replace(/[^\p{L}\s-]/gu, '').trim()))
       .filter(Boolean);
+  };
   const pick = (w, same) => {
     for (const o of options(w.num)) {
       const s = syn.find((x) => !x.used && same(o, x.key));
@@ -228,13 +247,16 @@ export async function lxxInterlinear(ref, onProgress) {
     }
   };
   const todo = words.filter((w) => w.num && !SILENT.has(w.num));
+  // слово с номером Стронга переводится только по своему номеру (похожие слова стиха не подставляются)
   for (const w of todo) pick(w, (a, b) => a === b);
-  for (const w of todo) if (!w.gloss) pick(w, near);
   for (const w of todo) {
     if (w.gloss) continue;
     const first = options(w.num)[0];
     const def = dict?.entries?.[w.num]?.definition || '';
     w.gloss = first || def.split(/[,;(]/)[0].trim();
   }
+  // есть подстрочный перевод Винокурова — под словами его слова, а не значения по словарю
+  const vin = await vinGlosses(ref, words.length, onProgress);
+  if (vin) words.forEach((w, i) => Object.assign(w, { gloss: vin[i], guess: false }));
   return words;
 }
