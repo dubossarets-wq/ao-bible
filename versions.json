@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261203-114759",
+   "date": "2026-12-03T11:47:59.791Z",
+   "version": "0.1.0",
+   "notes": "Sermons: underline, highlight and lists; format selected text in place; verse formatting (same format as the apps)"
+  },
+  {
    "build": "20261130-161204",
    "date": "2026-11-30T16:12:04.533Z",
    "version": "0.1.0",
@@ -685,5 +691,5 @@
    "notes": "Неканонические книги, откат версий, исправления для iPhone"
   }
  ],
- "latest": "20261130-161204"
+ "latest": "20261203-114759"
 }
