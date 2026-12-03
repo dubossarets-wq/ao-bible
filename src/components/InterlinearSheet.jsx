@@ -11,7 +11,7 @@ import BottomSheet from './BottomSheet.jsx';
 import { useApp } from '../App.jsx';
 import { getBook, getVerse, errorText } from '../core/modules.js';
 import { plainText } from '../core/verseMarkup.js';
-import { formatRef, testamentOf } from '../core/books.js';
+import { formatRef, testamentOf, bookMeta } from '../core/books.js';
 import { ensureOriginal, origInterlinear, originalFor, vinInterlinear, lxxInterlinear, LXX, vulgInterlinear, VULG, VIN_OT } from '../core/interlinear.js';
 import { usePersistentState } from '../core/storage.js';
 import { translit } from '../core/translit.js';
@@ -19,14 +19,22 @@ import { verseAudio, playSegment, stopVerse, wordStarts, ORIG_AUDIO } from '../c
 import { t } from '../core/i18n.js';
 
 export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
-  const { openSheet } = useApp();
+  const { openSheet, modules } = useApp();
   const [ref, setRef] = useState(payload.ref);
   const [state, setState] = useState({ status: 'loading' });
   const ot = testamentOf(ref.book) === 'OT';
   // Новый Завет: «Синодальный» (греческий Робинсона — Пирпонта, перевод из синодального) или подстрочник Винокурова
   const [source, setSource] = usePersistentState('ilSource', 'syn');
-  // Ветхий Завет: «Еврейский» (OSHB) или «Септуагинта» (греческий текст Свита, значения по словарю)
-  const [otSource, setOtSource] = usePersistentState('ilSourceOT', 'heb');
+  // Ветхий Завет — как Новый: Винокуров (под словами Септуагинты), синодальный (под еврейскими словами), Вульгата.
+  // Выбор запоминается; из еврейского текста — сразу синодальный и он первый. У неканонических книг еврейского нет
+  const dc = !!bookMeta(ref.book).dc;
+  const fromHebrew = payload.moduleId === 'oshb' || modules?.find((m) => m.id === payload.moduleId)?.language === 'he';
+  const [otSaved, setOtSaved] = usePersistentState('ilSourceOT', 'lxx');
+  const [otPick, setOtPick] = useState(null);
+  const otWanted = otPick || (fromHebrew ? 'heb' : otSaved);
+  const otSource = dc && otWanted === 'heb' ? 'lxx' : otWanted;
+  const setOtSource = (v) => (setOtPick(v), setOtSaved(v));
+  const otOrder = dc ? ['lxx', 'vulg'] : fromHebrew ? ['heb', 'lxx', 'vulg'] : ['lxx', 'heb', 'vulg'];
   const vin = !ot && source === 'vin';
   const lxx = ot && otSource === 'lxx';
   // «Вульгата» — в обоих Заветах (латинский текст, значения по словарю)
@@ -184,15 +192,17 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
             <span>{t('Перевод')}</span>
             {ot ? (
               <select id="il-source-ot" value={vulg ? 'vulg' : lxx ? 'lxx' : 'heb'} onChange={(e) => setOtSource(e.target.value)}>
-                <option value="heb">{t('Еврейский')}</option>
-                {/* Ветхий Завет: под словами Септуагинты — тот же Винокуров, что и в Новом */}
-                <option value="lxx">{VIN_OT.has(ref.book) ? t('Винокуров') : t('Септуагинта')}</option>
-                <option value="vulg">{t('Вульгата')}</option>
+                {otOrder.map((k) => (
+                  <option key={k} value={k}>
+                    {/* под словами Септуагинты — тот же Винокуров, что и в Новом */}
+                    {k === 'heb' ? t('Синодальный') : k === 'vulg' ? t('Вульгата') : VIN_OT.has(ref.book) ? t('Винокуров') : t('Септуагинта')}
+                  </option>
+                ))}
               </select>
             ) : (
               <select id="il-source" value={vulg ? 'vulg' : vin ? 'vin' : 'syn'} onChange={(e) => setSource(e.target.value)}>
-                <option value="syn">{t('Синодальный')}</option>
                 <option value="vin">{t('Винокуров')}</option>
+                <option value="syn">{t('Синодальный')}</option>
                 <option value="vulg">{t('Вульгата')}</option>
               </select>
             )}
