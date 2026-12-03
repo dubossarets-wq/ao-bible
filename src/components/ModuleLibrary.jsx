@@ -399,6 +399,9 @@ function Filter({ value, onChange, counts }) {
   );
 }
 
+// Подстрочник — по имени модуля или по названию
+const isInterlinear = (m) => m.id.endsWith('interlinear') || /подстрочн|interlinear/i.test(m.title || '');
+
 export default function ModuleLibrary({ payload, onClose }) {
   const { toast, modules, panes, openSplit, setPaneModule, openSheet } = useApp();
   // «Перейти»: перевод открывается во второй панели (рядом с первой), комментарий — к стиху первой панели, карты — окном
@@ -449,7 +452,12 @@ export default function ModuleLibrary({ payload, onClose }) {
   const [mq, setMq] = useState('');
   // Список фильтруется с отложенным запросом: буквы в поле появляются сразу, каталог догоняет
   const q = useDeferredValue(mq).trim().toLowerCase().replace(/ё/g, 'е');
-  const base = tab === 'installed' ? modules : catalog || [];
+  // Вид перевода: все, обычные или только подстрочники ('all' / 'plain' / 'il'); выбран вид — в списке только переводы
+  const [form, setForm] = useState('all');
+  const withForm = filter === 'all' || filter === 'bible';
+  useEffect(() => void (!withForm && setForm('all')), [withForm]);
+  const all = tab === 'installed' ? modules : catalog || [];
+  const base = form === 'all' || !withForm ? all : all.filter((m) => m.type === 'bible' && isInterlinear(m) === (form === 'il'));
   // Сначала русские модули, дальше — в порядке языков (внутри языка — как в каталоге)
   const list = base.filter((m) => (lang === 'all' || (m.language || '') === lang) && matches(m, q)).sort((a, b) => langRank(a.language || '') - langRank(b.language || ''));
   const counts = useMemo(() => Object.fromEntries(MODULE_SECTIONS.map(([type]) => [type, list.filter((m) => m.type === type).length])), [list]);
@@ -483,6 +491,15 @@ export default function ModuleLibrary({ payload, onClose }) {
             <input id="mod-q" type="search" value={mq} onChange={(e) => setMq(e.target.value)} placeholder={t('Поиск: Лопухин, Стронг, KJV…')} autoComplete="off" />
           </div>
           <Filter value={filter} onChange={setFilter} counts={counts} />
+          {withForm && (
+            <div className="chips filter-chips mod-chips" role="group" aria-label={t('Вид перевода')}>
+              {[['all', t('Все виды')], ['plain', t('Обычные переводы')], ['il', t('Подстрочники')]].map(([k, l]) => (
+                <button key={k} className={`chip ${form === k ? 'on' : ''}`} aria-pressed={form === k} onClick={() => setForm(k)}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
           {/* Числа у языков — с учётом выбранной категории и строки поиска; языков без модулей не показываем */}
           <LangFilter value={lang} onChange={setLang} items={langItems} />
         </>
