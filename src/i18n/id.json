@@ -1446,5 +1446,11 @@
  "Свободные переводы (общественное достояние и Creative Commons) из Free Use Bible API — bible.helloao.org, по материалам eBible.org. Лицензия и источник каждого указаны в «Библиотеке модулей» в подробностях перевода.": "Terjemahan bebas (domain publik dan Creative Commons) dari Free Use Bible API — bible.helloao.org, berdasarkan bahan eBible.org. Lisensi dan sumber masing-masing tercantum di «Pustaka modul», dalam rincian terjemahan.",
  "Перейти к {name}": "Buka {name}",
  "Панель {n}": "Panel {n}",
- "Ещё одна панель": "Tambah panel"
+ "Ещё одна панель": "Tambah panel",
+ "Подчёркнутый": "Garis bawah",
+ "Подчеркнуть": "Garis bawahi",
+ "Маркер": "Stabilo",
+ "Маркированный список": "Daftar berpoin",
+ "Нумерованный список": "Daftar bernomor",
+ "Зажмите слово и выделите, что оформить.": "Tekan lama sebuah kata lalu pilih teks yang akan diformat."
 }

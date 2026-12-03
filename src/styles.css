@@ -2377,8 +2377,8 @@ html.is-android .tab-pill { bottom: calc(6px + env(safe-area-inset-bottom, 0px))
 .sr-x { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: color-mix(in srgb, var(--bar-text) 80%, transparent); cursor: pointer; }
 
 /* Проповедь: оформление своего текста, заметка для себя, серия, копия; список — поиск, сортировка, серии */
-.sermon-fmt { display: flex; gap: 4px; margin: -2px 0 4px; }
-.sermon-fmt button { display: grid; place-items: center; width: 30px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); cursor: pointer; }
+.sermon-fmt { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
+.sermon-fmt button { display: grid; place-items: center; width: 44px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); cursor: pointer; }
 .sermon-block.note { background: color-mix(in srgb, var(--muted) 7%, var(--bg)); border-style: dashed; }
 .sermon-note-label { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; font: 600 .74rem/1.3 var(--font-ui); color: var(--muted); }
 .sermon-block.note .sermon-text-view, .sermon-block.note .sermon-text-input { font-size: .92rem; color: color-mix(in srgb, var(--text) 75%, transparent); font-style: italic; }
@@ -2449,3 +2449,17 @@ html.is-android .tab-pill { bottom: calc(6px + env(safe-area-inset-bottom, 0px))
 .mod-more-btn { margin: 8px 0 4px; }
 /* «Перейти» у установленного модуля — рядом со звездой/переключателем */
 .mod-go { margin-right: 4px; }
+
+/* Проповедь: оформление выделенных слов (своё поле и стихи) */
+.sermon-block .rich-edit { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; -webkit-user-select: text; user-select: text; cursor: text; }
+.rich-edit:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
+.sermon-fmt button.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.sermon-block mark, .pulpit mark { background: rgba(255, 214, 10, .4); color: inherit; }
+.sv-fmt { flex: 1; min-width: 0; }
+.sermon-blocks .sermon-block .sv-fmt .sermon-verse-text { cursor: text; -webkit-user-select: text; user-select: text; }
+.sv-fmt .part-hint { margin: 6px 0 0; }
+.sv-fmt-bar { display: flex; gap: 2px; margin-top: 10px; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-family: var(--font-ui); -webkit-user-select: none; user-select: none; }
+.sv-fmt-bar button { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 50px; padding: 0 2px; border: 0; border-radius: 999px; background: none; color: var(--text); cursor: pointer; }
+.sv-fmt-bar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 .64rem/1.2 var(--font-ui); }
+.sv-fmt-bar button.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.sv-fmt-bar button:disabled { opacity: .35; cursor: default; }

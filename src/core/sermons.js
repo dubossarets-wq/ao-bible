@@ -2,7 +2,8 @@
 // Хранятся в localStorage «sermons», общее хранилище для окна проповедей и выбора «В проповедь».
 // { id, title, subtitle?, series?, date, blocks: [{ id, type: 'verse', book, chapter, verse, to, text, texts?, moduleId }
 //   | { id, type: 'text', text } | { id, type: 'note', text } — заметка для себя: в «Поделиться» не уходит], createdAt, updatedAt }
-// В своём тексте **жирный** и *курсив* (fmtParts); в «Поделиться» отметки убираются.
+// В своём тексте **жирный**, *курсив*, __подчёркнутый__, ==маркер== и списки (rich.js); в «Поделиться» отметки убираются.
+// Оформление стихов — marks: строки по стихам с теми же метками (сам текст стиха не меняется).
 // Несколько стихов подряд — один блок (verse…to): text — весь текст одной строкой (как раньше, его читают
 // и старые версии приложения), texts — тот же текст по стихам, чтобы показать каждый стих с нового абзаца
 // и убрать любой из середины. В старых проповедях texts нет — его достраивают из перевода (fillVerseTexts).
@@ -10,6 +11,7 @@
 // у подстрочника (il) t — с разметкой слов {перевод|Стронг|морфология|оригинал}: показывается столбиками «оригинал / перевод»;
 // у проповеди altDefault: [{ m, n }] — переводы, которые сами подключаются ко всем новым стихам (тексты — fillAltTexts).
 import { useSyncExternalStore } from 'react';
+import { fmtParts, plainFmt } from './rich.js';
 import { load, save } from './storage.js';
 import { bookMeta, parseHumanRef } from './books.js';
 import { getVerse, listModules } from './modules.js';
@@ -68,21 +70,9 @@ export function duplicateSermon(id) {
 }
 // Серия — несколько проповедей вместе (в списке — под общим заголовком)
 export const setSermonSeries = (id, series) => touch(id, (s) => ({ ...s, series }));
-// Свой текст: **жирный**, *курсив* → части [{ t, b?, i? }]
-export function fmtParts(text) {
-  const out = [];
-  const re = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
-  let at = 0;
-  let m;
-  while ((m = re.exec(text))) {
-    if (m.index > at) out.push({ t: text.slice(at, m.index) });
-    out.push(m[1] != null ? { t: m[1], b: true } : { t: m[2], i: true });
-    at = m.index + m[0].length;
-  }
-  if (at < text.length) out.push({ t: text.slice(at) });
-  return out;
-}
-export const plainFmt = (text) => fmtParts(text).map((p) => p.t).join('');
+export { fmtParts, plainFmt };
+// Строки стиха с оформлением; текст стиха изменился (например, «часть стиха») — без оформления
+export const verseMarked = (b, lines) => lines.map((x, i) => (b.marks?.[i] != null && plainFmt(b.marks[i]) === x ? b.marks[i] : x));
 export const deleteSermon = (id) => setSermons((list) => list.filter((s) => s.id !== id));
 // «Отменить» после удаления: проповедь возвращается на прежнее место
 export function restoreSermon(sermon, index) {

@@ -3,11 +3,13 @@
 // Стихи добавляются тем же поиском, что и в приложении (SearchPanel в режиме выбора).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Trash2, Plus, Presentation, Share2, ScrollText, X, Minus, Type, Copy, GripVertical, Search, ScanText, TextQuote, Undo2, Redo2, ArrowUp, ArrowDown, Languages, StickyNote, Bold, Italic, Printer, CopyPlus, Layers } from 'lucide-react';
+import { Trash2, Plus, Presentation, Share2, ScrollText, X, Minus, Type, Copy, GripVertical, Search, ScanText, TextQuote, Undo2, Redo2, ArrowUp, ArrowDown, Languages, StickyNote, Printer, CopyPlus, Layers } from 'lucide-react';
 import BottomSheet from './BottomSheet.jsx';
 import SearchPanel from './SearchPanel.jsx';
 import SwipeRow from './SwipeRow.jsx';
 import { plateSvg } from './partShape.js';
+import { RichEditor, FmtBar, VerseFormat } from './RichText.jsx';
+import { partHtml } from '../core/rich.js';
 import { useApp } from '../App.jsx';
 import { ConfirmButton, Empty, Reveal, Switch, Segmented } from './ui.jsx';
 import { formatRef } from '../core/books.js';
@@ -39,6 +41,7 @@ import {
   setSermonSeries,
   fmtParts,
   plainFmt,
+  verseMarked,
   setSermonReturn,
   setBlockAlts,
   setSermonAltDefault,
@@ -70,54 +73,43 @@ function AutoText({ value, onChange, placeholder, autoFocus, onBlur, className =
   return <textarea ref={ref} className={className} rows={1} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={placeholder} autoFocus={autoFocus} aria-label={ariaLabel} />;
 }
 
-// Свой текст с **жирным** и *курсивом*
+// Текст с оформлением: **жирный**, *курсив*, __подчёркнутый__, ==маркер==
 function Fmt({ text }) {
-  return fmtParts(text).map((p, i) => (p.b ? <strong key={i}>{p.t}</strong> : p.i ? <em key={i}>{p.t}</em> : <React.Fragment key={i}>{p.t}</React.Fragment>));
-}
-
-// «Жирный» / «Курсив» над полем: оборачивают выделенное (или ставят пару отметок под курсор); фокус не теряется
-function FmtBar({ value, onChange }) {
-  const wrap = (mark) => (e) => {
-    e.preventDefault();
-    const el = document.activeElement;
-    if (!(el instanceof HTMLTextAreaElement)) return;
-    const a = el.selectionStart, z = el.selectionEnd;
-    onChange(value.slice(0, a) + mark + value.slice(a, z) + mark + value.slice(z));
-    requestAnimationFrame(() => el.setSelectionRange(a + mark.length, z + mark.length));
-  };
-  return (
-    <div className="sermon-fmt">
-      <button type="button" onMouseDown={wrap('**')} aria-label={t('Жирный')} title={t('Жирный')}>
-        <Bold size={15} />
-      </button>
-      <button type="button" onMouseDown={wrap('*')} aria-label={t('Курсив')} title={t('Курсив')}>
-        <Italic size={15} />
-      </button>
-    </div>
-  );
+  return fmtParts(text).map((p, i) => {
+    let node = p.t;
+    if (p.i) node = <em>{node}</em>;
+    if (p.b) node = <strong>{node}</strong>;
+    if (p.u) node = <u>{node}</u>;
+    if (p.m) node = <mark>{node}</mark>;
+    return <React.Fragment key={i}>{node}</React.Fragment>;
+  });
 }
 
 // Свой текст в проповеди: готовый абзац — просто текст (его можно зажать и перетащить, как стих),
 // нажатие — правка. Пустой (только что добавленный) — сразу поле ввода. note — заметка для себя
 function TextBlock({ sermonId, block, fresh, onDone, note = false }) {
   const [edit, setEdit] = useState(false);
-  const editing = edit || fresh || !block.text.trim();
+  const [on, setOn] = useState(0); // какие кнопки оформления горят
+  const editor = useRef(null);
+  const editing = edit || fresh || !plainFmt(block.text).trim();
   if (editing)
     return (
       <>
-      <FmtBar value={block.text} onChange={(text) => updateBlock(sermonId, block.id, { text })} />
-      <AutoText
+      <RichEditor
+        ref={editor}
         value={block.text}
         onChange={(text) => updateBlock(sermonId, block.id, { text })}
-        onBlur={() => {
+        onState={setOn}
+        onBlur={(plain) => {
           setEdit(false);
           onDone?.();
           // пустой свой текст исчезает сам, когда из него ушли
-          if (!block.text.trim()) removeBlock(sermonId, block.id);
+          if (!plain.trim()) removeBlock(sermonId, block.id);
         }}
         placeholder={note ? t('Подсказка себе: пауза, вопрос залу…') : t('Мысль, пояснение, пример…')}
         autoFocus={fresh || edit}
       />
+      <FmtBar editor={editor} on={on} />
       </>
     );
   return (
@@ -222,12 +214,12 @@ function Pulpit({ sermon, onClose }) {
             <blockquote key={b.id} className="pulpit-verse">
               <cite>{blockRefFull(b)}</cite>
               {(verseTexts(b) || [b.text]).length > 1
-                ? verseTexts(b).map((x, i) => (
+                ? verseMarked(b, verseTexts(b)).map((x, i) => (
                     <p key={i} className="pulpit-vline">
                       <sup>{b.verse + i}</sup> {x}
                     </p>
                   ))
-                : b.text}
+                : <Fmt text={verseMarked(b, [b.text])[0]} />}
               {b.alt?.filter((a) => a.t?.some(Boolean)).map((a) => (
                 <p key={a.m} className="pulpit-alt">
                   <cite>{a.n}</cite> {a.il ? <IlWords texts={a.t} /> : a.t.join(' ')}
@@ -342,13 +334,14 @@ function IlWords({ texts, onWord }) {
 // В приложении на телефоне печати нет — страница сохраняется файлом (её можно открыть и распечатать)
 function printSermon(sermon, bibles) {
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const fmt = (x) => fmtParts(x).map((p) => (p.b ? `<b>${esc(p.t)}</b>` : p.i ? `<i>${esc(p.t)}</i>` : esc(p.t))).join('').replace(/\n/g, '<br>');
+  const fmt = (x) => fmtParts(x).map(partHtml).join('').replace(/\n/g, '<br>');
   const nameOf = (mid) => bibles.find((m) => m.id === mid)?.name || '';
   const body = sermon.blocks
     .map((b) => {
       if (b.type === 'verse') {
         const tx = verseTexts(b) || [b.text];
-        const lines = tx.length > 1 ? tx.map((x, i) => `<sup>${b.verse + i}</sup> ${esc(x)}`).join(' ') : esc(tx[0]);
+        const marked = verseMarked(b, tx);
+        const lines = tx.length > 1 ? marked.map((x, i) => `<sup>${b.verse + i}</sup> ${fmt(x)}`).join(' ') : fmt(marked[0]);
         const alts = (b.alt || [])
           .filter((a) => a.t?.some(Boolean))
           .map((a) => `<p class="alt"><span>${esc(a.n)}</span> ${esc(a.t.map((x) => (a.il ? plainText(x) : x)).join(' '))}</p>`)
@@ -411,6 +404,7 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
   const altNeed = sermon.blocks.filter((b) => b.type === 'verse' && b.alt?.some((a) => a.t?.length !== (b.to || b.verse) - b.verse + 1)).length;
   useEffect(() => void (altNeed && fillAltTexts(sermon.id)), [sermon.id, altNeed]);
   const [pulpit, setPulpit] = useState(false);
+  const [fmt, setFmt] = useState(null); // стих, который оформляют: { id, k — строка в блоке }
   // «Часть стиха» в блоке: { id, full, from, to } — слова полного текста нажимаются: первое — начало, второе — конец
   const [pe, setPe] = useState(null);
   const lastPe = useRef(null); // выбор части стиха, который сейчас сворачивается: показываем его до конца анимации
@@ -418,6 +412,7 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
   const fullOf = async (b) => plainText((await getVerse(b.moduleId, { book: b.book, chapter: b.chapter, verse: b.verse })) || '').trim();
   const startPart = async (b) => {
     const full = await fullOf(b);
+    setFmt(null);
     if (full) setPe({ id: b.id, full, from: null, to: null });
   };
   const pickWord = (i) => setPe((p) => (p.from == null || p.to != null ? { ...p, from: i, to: null } : { ...p, to: i }));
@@ -456,6 +451,14 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
       returnTo,
       closeToParent: true, // «×» статьи — обратно в проповедь
     });
+  // Новое оформление строки стиха (поле marks, как в приложениях); сам текст не меняется
+  const setMark = (b, k, marked) => {
+    const texts = verseTexts(b) || [b.text];
+    const marks = verseMarked(b, texts);
+    if (plainFmt(marked) !== texts[k]) return;
+    marks[k] = marked;
+    updateBlock(sermon.id, b.id, { marks: marks.every((x, i) => x === texts[i]) ? undefined : marks });
+  };
   // Убрать стих (из диапазона — только его; диапазон делится на части) — с «Отменить»
   const dropVerse = (b, verse) => {
     const before = sermon.blocks;
@@ -472,7 +475,7 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
   const scrollBox = () => list.current?.closest('.sheet-body');
   const justDragged = useRef(0);
   const dragDown = (e) => {
-    if (e.button > 0 || e.target.closest('textarea, input, .sermon-block-tools button, .sermon-pw, .sv-del, .sermon-insert, .sermon-reorder button, .sermon-del-block, .confirm-group')) return;
+    if (e.button > 0 || e.target.closest('textarea, input, .rich-edit, .sv-fmt, .sermon-block-tools button, .sermon-pw, .sv-del, .sermon-insert, .sermon-reorder button, .sermon-del-block, .confirm-group')) return;
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const d = { id: li.dataset.id, li, x: e.clientX, y: e.clientY, pid: e.pointerId, on: false };
@@ -599,7 +602,7 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
         onPointerUp={() => !drag.current?.on && dragEnd()}
         onPointerCancel={() => !drag.current?.on && dragEnd()}
         // Долгое нажатие — перетаскивание, а не меню браузера и не выделение текста
-        onContextMenu={(e) => !e.target.closest('textarea, input') && e.preventDefault()}
+        onContextMenu={(e) => !e.target.closest('textarea, input, .rich-edit, .sv-fmt') && e.preventDefault()}
         onClickCapture={(e) => {
           if (Date.now() - justDragged.current < 400) {
             e.preventDefault();
@@ -631,15 +634,21 @@ function Editor({ sermon, pane, moduleId, onBackToList, onAddVerse, scrollTo, on
                   <Reveal open={pe?.id === b.id}>{lastPe.current?.id === b.id && <PartPicker pe={pe?.id === b.id ? pe : lastPe.current} onPick={pickWord} />}</Reveal>
                   <Reveal open={pe?.id !== b.id}>
                   <div className="sermon-verses">
-                    {lines.map(({ v, text }) => {
+                    {lines.map(({ v, text }, k) => {
+                      const marked = verseMarked(b, lines.map((l) => l.text))[k];
                       const one = blockRef(group ? { ...b, verse: v, to: null } : b);
                       return (
                         <div key={v} className="sv-row">
                           <div className="sv-line">
-                            <button type="button" className="sermon-verse-text" onClick={() => goVerse(b, v)} aria-label={`${one}. ${text}`} title={t('Открыть в Библии')}>
-                              {group && <sup className="sv-num">{v}</sup>}
-                              {text}
-                            </button>
+                            {/* нажатие на стих — оформление; к месту в Библии — ссылка сверху */}
+                            {fmt?.id === b.id && fmt.k === k ? (
+                              <VerseFormat marked={marked} number={group ? v : null} onChange={(m) => setMark(b, k, m)} onDone={() => setFmt(null)} />
+                            ) : (
+                              <button type="button" className="sermon-verse-text" onClick={() => setFmt({ id: b.id, k })} aria-label={`${one}. ${text}`}>
+                                {group && <sup className="sv-num">{v}</sup>}
+                                <Fmt text={marked} />
+                              </button>
+                            )}
                             {group && (
                               <ConfirmButton className="icon-btn subtle sv-del" end small confirmText={t('Убрать')} onConfirm={() => dropVerse(b, v)} aria-label={t('Убрать из проповеди: {ref}', { ref: one })} title={t('Убрать стих')}>
                                 <X size={15} />

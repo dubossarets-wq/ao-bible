@@ -1455,5 +1455,11 @@
  "Свободные переводы (общественное достояние и Creative Commons) из Free Use Bible API — bible.helloao.org, по материалам eBible.org. Лицензия и источник каждого указаны в «Библиотеке модулей» в подробностях перевода.": "Freie Übersetzungen (gemeinfrei und Creative Commons) aus der Free Use Bible API — bible.helloao.org, nach Material von eBible.org. Lizenz und Quelle jeder Übersetzung stehen in der „Modulbibliothek“ in den Details der Übersetzung.",
  "Перейти к {name}": "Zu {name} wechseln",
  "Панель {n}": "Bereich {n}",
- "Ещё одна панель": "Weiterer Bereich"
+ "Ещё одна панель": "Weiterer Bereich",
+ "Подчёркнутый": "Unterstrichen",
+ "Подчеркнуть": "Unterstreichen",
+ "Маркер": "Marker",
+ "Маркированный список": "Aufzählungsliste",
+ "Нумерованный список": "Nummerierte Liste",
+ "Зажмите слово и выделите, что оформить.": "Wort gedrückt halten und auswählen, was formatiert werden soll."
 }
