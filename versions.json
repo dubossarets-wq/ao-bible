@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261203-223639",
+   "date": "2026-12-03T22:36:39.916Z",
+   "version": "0.1.0",
+   "notes": "Module library: filter by translation kind - all, regular translations or interlinears"
+  },
+  {
    "build": "20261203-222446",
    "date": "2026-12-03T22:24:46.016Z",
    "version": "0.1.0",
@@ -715,5 +721,5 @@
    "notes": "Неканонические книги, откат версий, исправления для iPhone"
   }
  ],
- "latest": "20261203-222446"
+ "latest": "20261203-223639"
 }
