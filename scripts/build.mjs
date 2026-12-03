@@ -98,7 +98,12 @@ const apiDup = new Set(hao.apiDup);
 // Из API.Bible по сети предлагаются только английские и русские переводы (решение владельца 03.12.2026)
 const API_LANGS = new Set(['en', 'ru']);
 const apiRows = apiCatalog.filter((m) => !apiDup.has(m.id) && API_LANGS.has(m.language)).map(({ books, ...m }) => ({ ...m, url: `api/${m.online.api}.json` }));
-const haoRows = hao.modules;
+// Из bible.helloao.org — только распространённые языки (решение владельца 04.12.2026): переводы на языки малых народов
+// не предлагаем. Языки интерфейса, языки оригиналов и крупные языки; уже установленные у людей модули не трогаются
+const HAO_LANGS = new Set(['ru', 'uk', 'be', 'bg', 'sr', 'cs', 'de', 'en', 'es', 'fr', 'hi', 'hy', 'id', 'it', 'ja', 'ka', 'ko', 'pl', 'pt', 'ro', 'sw', 'zh',
+  'he', 'grc', 'el', 'la', 'cu', 'ar', 'bn', 'fa', 'tr', 'ur', 'vi', 'th', 'ta', 'te', 'tl', 'tg', 'az', 'kk', 'uz', 'ky',
+  'nl', 'hu', 'sv', 'da', 'nb', 'fi', 'sk', 'hr', 'lt', 'lv', 'ekk', 'sq']);
+const haoRows = hao.modules.filter((m) => HAO_LANGS.has(m.language));
 // Переводы API.Bible и bible.helloao.org — отдельным каталогом (modules/catalog-more.json): его читают только новые
 // версии приложения. Старые (сборка из Google Play, закэшированный сайт) не умеют их ставить — в общем каталоге
 // они бы скачивались сломанными
