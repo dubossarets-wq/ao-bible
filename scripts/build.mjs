@@ -95,7 +95,9 @@ const apiCatalog = JSON.parse(await readFile(path.join(root, 'scripts/apibible-c
 // (собирает scripts/helloao-catalog.mjs). Те же тексты в API.Bible (apiDup) по сети не предлагаем
 const hao = JSON.parse(await readFile(path.join(root, 'scripts/helloao-catalog.json'), 'utf8').catch(() => '{"modules":[],"apiDup":[]}'));
 const apiDup = new Set(hao.apiDup);
-const apiRows = apiCatalog.filter((m) => !apiDup.has(m.id)).map(({ books, ...m }) => ({ ...m, url: `api/${m.online.api}.json` }));
+// Из API.Bible по сети предлагаются только английские и русские переводы (решение владельца 03.12.2026)
+const API_LANGS = new Set(['en', 'ru']);
+const apiRows = apiCatalog.filter((m) => !apiDup.has(m.id) && API_LANGS.has(m.language)).map(({ books, ...m }) => ({ ...m, url: `api/${m.online.api}.json` }));
 const haoRows = hao.modules;
 // Переводы API.Bible и bible.helloao.org — отдельным каталогом (modules/catalog-more.json): его читают только новые
 // версии приложения. Старые (сборка из Google Play, закэшированный сайт) не умеют их ставить — в общем каталоге
@@ -209,7 +211,7 @@ ${FONTS}
   const di = await buildDictIndex(fullCatalog.modules.filter((m) => catalogIds.has(m.id)), path.join(root, 'public/modules'), path.join(dir, 'modules/dict-idx'));
   console.log(`dict-idx: словарей ${di.dicts}, частей ${di.files}`);
   await mkdir(path.join(dir, 'modules/api'), { recursive: true });
-  for (const m of apiCatalog.filter((x) => !apiDup.has(x.id))) await writeFile(path.join(dir, `modules/api/${m.online.api}.json`), JSON.stringify({ books: m.books }));
+  for (const m of apiCatalog.filter((x) => !apiDup.has(x.id) && API_LANGS.has(x.language))) await writeFile(path.join(dir, `modules/api/${m.online.api}.json`), JSON.stringify({ books: m.books }));
   await copyDicts(dir);
   // Планы чтения (готовые) — рядом с приложением
   if (existsSync(path.join(root, 'public/plans'))) await cp(path.join(root, 'public/plans'), path.join(dir, 'plans'), { recursive: true });
