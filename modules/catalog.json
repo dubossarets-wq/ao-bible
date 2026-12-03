@@ -2754,6 +2754,408 @@
     "dc"
    ],
    "added": "2026-10-19"
+  },
+  {
+   "id": "rus-zhukovsky",
+   "type": "bible",
+   "name": "Жуковский",
+   "title": "Новый Завет в переводе В. А. Жуковского",
+   "description": "Новый Завет в переводе В. А. Жуковского. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1895",
+   "author": "В. А. Жуковский (1783–1852)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-zhukovsky.json",
+   "urlGz": "rus-zhukovsky.json.gz",
+   "size": 1382485,
+   "sizeGz": 351446,
+   "scope": [
+    "nt"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-pavsky",
+   "type": "bible",
+   "name": "Павский",
+   "title": "Ветхий Завет в переводе Г. П. Павского",
+   "description": "Ветхий Завет в переводе Г. П. Павского. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1864",
+   "author": "Г. П. Павский (1787–1863)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-pavsky.json",
+   "urlGz": "rus-pavsky.json.gz",
+   "size": 2737441,
+   "sizeGz": 633234,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-porfiry",
+   "type": "bible",
+   "name": "Порфирий",
+   "title": "Книги Ветхого Завета в переводе еп. Порфирия (Успенского)",
+   "description": "Книги Ветхого Завета в переводе еп. Порфирия (Успенского). Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1876",
+   "author": "Еп. Порфирий (Успенский, 1804–1885)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-porfiry.json",
+   "urlGz": "rus-porfiry.json.gz",
+   "size": 856200,
+   "sizeGz": 219674,
+   "scope": [
+    "ot",
+    "dc"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-spbda",
+   "type": "bible",
+   "name": "СПбДА",
+   "title": "Книги Ветхого Завета в переводе Санкт-Петербургской духовной академии",
+   "description": "Книги Ветхого Завета в переводе Санкт-Петербургской духовной академии. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1876",
+   "author": "Санкт-Петербургская духовная академия",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-spbda.json",
+   "urlGz": "rus-spbda.json.gz",
+   "size": 578357,
+   "sizeGz": 131990,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-gulyaev",
+   "type": "bible",
+   "name": "Гуляев",
+   "title": "Исторические книги Ветхого Завета в переводе М. С. Гуляева",
+   "description": "Исторические книги Ветхого Завета в переводе М. С. Гуляева. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1866",
+   "author": "М. С. Гуляев (1828–1866)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-gulyaev.json",
+   "urlGz": "rus-gulyaev.json.gz",
+   "size": 1215315,
+   "sizeGz": 296727,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-maksimovich",
+   "type": "bible",
+   "name": "Максимович",
+   "title": "Книги Ветхого Завета в переводе И. П. Максимовича",
+   "description": "Книги Ветхого Завета в переводе И. П. Максимовича. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1861",
+   "author": "И. П. Максимович (Руднев)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-maksimovich.json",
+   "urlGz": "rus-maksimovich.json.gz",
+   "size": 413532,
+   "sizeGz": 99624,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-mandelstam",
+   "type": "bible",
+   "name": "Мандельштам",
+   "title": "Тора и Псалтирь в переводе Л. И. Мандельштама",
+   "description": "Тора и Псалтирь в переводе Л. И. Мандельштама. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1862",
+   "author": "Л. И. Мандельштам (1819–1889)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-mandelstam.json",
+   "urlGz": "rus-mandelstam.json.gz",
+   "size": 1266866,
+   "sizeGz": 295342,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-steinberg",
+   "type": "bible",
+   "name": "Штейнберг",
+   "title": "Тора и Исаия в переводе О. Н. Штейнберга",
+   "description": "Тора и Исаия в переводе О. Н. Штейнберга. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1914",
+   "author": "О. Н. Штейнберг (1830–1908)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-steinberg.json",
+   "urlGz": "rus-steinberg.json.gz",
+   "size": 1454042,
+   "sizeGz": 339874,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-vadim",
+   "type": "bible",
+   "name": "Вадим",
+   "title": "Пятикнижие в переводе Вадима (В. И. Кельсиева)",
+   "description": "Пятикнижие в переводе Вадима (В. И. Кельсиева). Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1860",
+   "author": "В. И. Кельсиев (1835–1872)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-vadim.json",
+   "urlGz": "rus-vadim.json.gz",
+   "size": 1184851,
+   "sizeGz": 266275,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-hvolson",
+   "type": "bible",
+   "name": "Хвольсон",
+   "title": "Книги Ветхого Завета в переводе Д. А. Хвольсона",
+   "description": "Книги Ветхого Завета в переводе Д. А. Хвольсона. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "XIX в.",
+   "author": "Д. А. Хвольсон (1819–1911)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-hvolson.json",
+   "urlGz": "rus-hvolson.json.gz",
+   "size": 2343643,
+   "sizeGz": 529165,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-levinson",
+   "type": "bible",
+   "name": "Левисон",
+   "title": "Пророки в переводе В. А. Левисона",
+   "description": "Пророки в переводе В. А. Левисона. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "XIX в.",
+   "author": "В. А. Левисон (1807–1869)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-levinson.json",
+   "urlGz": "rus-levinson.json.gz",
+   "size": 794179,
+   "sizeGz": 202379,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-olesnitsky",
+   "type": "bible",
+   "name": "Олесницкий",
+   "title": "Исаия и Даниил в переводе А. А. Олесницкого",
+   "description": "Исаия и Даниил в переводе А. А. Олесницкого. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1873",
+   "author": "А. А. Олесницкий (1842–1907)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-olesnitsky.json",
+   "urlGz": "rus-olesnitsky.json.gz",
+   "size": 141855,
+   "sizeGz": 37838,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-gorsky",
+   "type": "bible",
+   "name": "Горский-Платонов",
+   "title": "Исход и Псалмы в переводе П. И. Горского-Платонова",
+   "description": "Исход и Псалмы в переводе П. И. Горского-Платонова. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1880–1890",
+   "author": "П. И. Горский-Платонов (1835–1904)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-gorsky.json",
+   "urlGz": "rus-gorsky.json.gz",
+   "size": 174362,
+   "sizeGz": 44332,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-agafangel",
+   "type": "bible",
+   "name": "Агафангел",
+   "title": "Иов и Сирах в переводе архиеп. Агафангела (Соловьёва)",
+   "description": "Иов и Сирах в переводе архиеп. Агафангела (Соловьёва). Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1861",
+   "author": "Архиеп. Агафангел (Соловьёв, 1812–1876)",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-agafangel.json",
+   "urlGz": "rus-agafangel.json.gz",
+   "size": 177722,
+   "sizeGz": 49988,
+   "scope": [
+    "ot",
+    "dc"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-blostein",
+   "type": "bible",
+   "name": "Блоштейн",
+   "title": "Песнь песней в переводе А. Л. Блоштейна",
+   "description": "Песнь песней в переводе А. Л. Блоштейна. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1899",
+   "author": "А. Л. Блоштейн",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-blostein.json",
+   "urlGz": "rus-blostein.json.gz",
+   "size": 23325,
+   "sizeGz": 7170,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
+  },
+  {
+   "id": "rus-london-song",
+   "type": "bible",
+   "name": "Лондонский",
+   "title": "Песнь песней, лондонское издание принца Л.-Л. Бонапарта",
+   "description": "Песнь песней, лондонское издание принца Л.-Л. Бонапарта. Перевод издания XIX — начала XX века (общественное достояние); текст приведён к современной орфографии. Здесь только те книги и главы, что есть в источнике; нумерация стихов местами отличается от синодальной.",
+   "language": "ru",
+   "version": "1858",
+   "author": "Перевод изд. 1858 г.",
+   "source": "Модуль «Цитата из Библии», ph4.ru",
+   "license": "Public Domain (издание XIX — начала XX века)",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "rus-london-song.json",
+   "urlGz": "rus-london-song.json.gz",
+   "size": 23212,
+   "sizeGz": 7183,
+   "scope": [
+    "ot"
+   ],
+   "added": "2026-12-03"
   }
  ]
 }
