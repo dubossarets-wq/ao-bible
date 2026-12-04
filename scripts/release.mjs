@@ -11,8 +11,11 @@ const channel = process.argv[2] === 'prod' ? 'prod' : 'staging';
 const env = { ...process.env, AOB_CHANNEL: channel };
 const run = (file) => execFileSync(process.execPath, [path.join(root, 'scripts', file)], { cwd: root, env, stdio: 'inherit' });
 
-// Сначала smoke-тест на свежей сборке (он проверяет основной канал): при любой ошибке выкладки нет
+// Сначала smoke-тест на свежей сборке (он проверяет основной канал): при любой ошибке выкладки нет.
+// --no-smoke — выложить без теста (по просьбе владельца, когда он сам сразу смотрит результат)
 const MIN_OK = 97;
+const SKIP_SMOKE = process.argv.includes('--no-smoke');
+if (!SKIP_SMOKE) {
 execFileSync(process.execPath, [path.join(root, 'scripts', 'build.mjs')], { cwd: root, env: { ...process.env, AOB_CHANNEL: 'prod' }, stdio: 'inherit' });
 console.log('smoke-тест…');
 const smoke = spawnSync(process.execPath, [path.join(root, 'scripts', 'smoke-test.mjs')], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -26,6 +29,7 @@ if (smoke.status !== 0 || fails.length || ok < MIN_OK) {
   process.exit(1);
 }
 console.log(`smoke: OK ${ok}, ошибок нет`);
+} else console.log('smoke пропущен (--no-smoke)');
 
 run('build.mjs');
 run('deploy.mjs');

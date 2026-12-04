@@ -50,8 +50,17 @@ const SEARCH = '.tabbar .tab-search, .pane-slot.first .tb-search';
 // в верхней панели .dk-top; окна изучения (словарь, заметка, закладки, оформление) — в правой панели.
 // Текст места читаем из шапки панели (.tb-ref): она скрыта, но обновляется так же.
 const REF_BTN = '.pane-slot.first .tb-ref:visible, .dk-chapters .dk-place-btn';
+// На компьютере лишний Esc открывает поиск — его список закрывает панели; сначала закрываем его
+async function closeDeskSearch(page) {
+  for (let i = 0; i < 2 && (await page.locator('.dk-search.open').count()); i++) await page.keyboard.press('Escape');
+}
+async function openRef(page) {
+  await closeDeskSearch(page);
+  await openRef(page);
+}
 const BACK_BTN = '.pane-slot.first [aria-label="Назад по истории"]:visible, .dk-top [aria-label="Назад"]';
 async function openModules(page) {
+  await closeDeskSearch(page);
   if (await page.locator('.pane-slot.first .tb-module').isVisible()) return page.click('.pane-slot.first .tb-module');
   await page.click('.dk-module-btn');
   await page.click('.dk-menu-item:has-text("Все переводы")');
@@ -95,7 +104,7 @@ async function run(label, viewport, isMobile) {
   const refLabel = await page.textContent('.tb-ref');
   check(`${label}: первое открытие — Бытие 1:1`, /Быт\. 1:1$/.test(refLabel.trim()), refLabel);
   // Дальше проверки идут на Нав 13:32
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#v-13-32');
@@ -380,7 +389,7 @@ async function run(label, viewport, isMobile) {
   await openModules(page);
   await page.locator('.pick-row', { hasText: 'RST НК' }).click();
   await page.waitForTimeout(500);
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.click('.bn-seg [role=tab]:has-text("Ветхий Завет")'); // неканонические книги — в Ветхом Завете
   const stars = await page.$$eval('.bc-dc', (e) => e.length);
   await page.fill('#ref-input', 'Тов 1:3');
@@ -405,7 +414,7 @@ async function run(label, viewport, isMobile) {
     await openModules(page);
     await page.locator('.pick-row', { hasText: 'RST А' }).click();
     await page.waitForTimeout(500);
-    await page.click(REF_BTN);
+    await openRef(page);
     const groups = await page.$$eval('.bn-seg [role=tab]', (e) => e.map((x) => x.textContent));
     await page.click('.bn-seg [role=tab]:has-text("Неканон")');
     await page.locator('.book-cell', { hasText: 'Завещание Левия' }).click();
@@ -421,7 +430,7 @@ async function run(label, viewport, isMobile) {
   await openModules(page);
   await page.locator('.pick-row', { hasText: 'RST+' }).click();
   await page.waitForTimeout(300);
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -448,7 +457,7 @@ async function run(label, viewport, isMobile) {
 
   // Город в стихе → «Карта» в выборке → карта во второй половине с одной точкой
   await page.waitForFunction(async () => { const r = indexedDB.open('ao-bible'); const db = await new Promise((ok) => (r.onsuccess = () => ok(r.result))); const n = await new Promise((ok) => { const q = db.transaction('modules').objectStore('modules').getAllKeys(); q.onsuccess = () => ok(q.result); }); return n.includes('bible-places'); }, null, { timeout: 90000, polling: 1000 });
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 14:15');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#v-14-15');
@@ -492,7 +501,7 @@ async function run(label, viewport, isMobile) {
   await page.screenshot({ path: `${shots}/${label}-7h-satellite.png` });
   await page.click('[aria-label="Закрыть карту"]');
   await page.waitForTimeout(300);
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -545,7 +554,7 @@ async function run(label, viewport, isMobile) {
   await page.waitForTimeout(80);
   const liveAfter = await page.textContent('.pane-slot.first .tb-ref');
   check(`${label}: стих в панели обновляется сразу`, liveBefore !== liveAfter, `${liveBefore} → ${liveAfter} за 80 мс`);
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -565,7 +574,7 @@ async function run(label, viewport, isMobile) {
   await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('aob.settings') || '{}'); st.focusMode = false; localStorage.setItem('aob.settings', JSON.stringify(st)); });
   await page.reload();
   await page.waitForSelector('.verse', { timeout: 30000 });
-  await page.click(REF_BTN);
+  await openRef(page);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);

@@ -14,8 +14,8 @@ import { t } from '../core/i18n.js';
 
 const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/[\s.]/g, '');
 export const SEARCH_KBD = 'Esc';
-// Что Esc закрывает раньше поиска: окна, меню, выделение стихов, правая панель с фокусом внутри
-const ESC_BUSY = '.sheet-layer, .dk-pop, .menu, .selection-bar, .dk-palette, .dk-scrim';
+// Что Esc закрывает раньше поиска: окна и диалоги, меню, слово под курсором, выделение стихов, выдвижные панели
+const ESC_BUSY = '.sheet-layer, .dk-pop, .menu, [role="menu"], [role="dialog"], .word-pop, .selection-bar, .dk-scrim';
 
 // Найденное выделяем <mark>
 function Marked({ text, re }) {
