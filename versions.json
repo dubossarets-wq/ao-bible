@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-143848",
+   "date": "2026-12-04T14:38:48.286Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: вёрстка текста — номера стихов в поле, ровный левый край, заголовки по центру, тихие пометки"
+  },
+  {
    "build": "20261204-143552",
    "date": "2026-12-04T14:35:52.052Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-03T21:49:06.475Z",
    "version": "0.1.0",
    "notes": "Septuagint interlinear: A. Vinokurov's translation under the Greek words (OT books of the interlinear module); Strong-number only dictionary glosses; remove 'with the author's permission'"
-  },
-  {
-   "build": "20261203-213328",
-   "date": "2026-12-03T21:33:28.646Z",
-   "version": "0.1.0",
-   "notes": "API.Bible: online catalog offers only English and Russian translations"
   }
  ],
- "latest": "20261204-143552"
+ "latest": "20261204-143848"
 }
