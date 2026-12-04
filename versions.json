@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-145755",
+   "date": "2026-12-04T14:57:55.653Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: без кнопки скрытия у глав; кнопка в верхней панели прячет книги и главы вместе"
+  },
+  {
    "build": "20261204-145649",
    "date": "2026-12-04T14:56:49.680Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-04T11:01:10.029Z",
    "version": "0.1.0",
    "notes": "Player: text picker lists all translations like the reader's picker (primary star first, interlinears last, ones without the book dimmed)"
-  },
-  {
-   "build": "20261204-104455",
-   "date": "2026-12-04T10:44:55.076Z",
-   "version": "0.1.0",
-   "notes": "Player: text picker with every installed translation (interlinears and online ones too) grouped by language; interlinear verses in lyrics sized to fit; glass chips"
   }
  ],
- "latest": "20261204-145649"
+ "latest": "20261204-145755"
 }
