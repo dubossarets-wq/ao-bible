@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-144616",
+   "date": "2026-12-04T14:46:16.654Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: отступы в поле поиска перевода"
+  },
+  {
    "build": "20261204-144423",
    "date": "2026-12-04T14:44:23.520Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-03T22:36:39.916Z",
    "version": "0.1.0",
    "notes": "Module library: filter by translation kind - all, regular translations or interlinears"
-  },
-  {
-   "build": "20261203-222446",
-   "date": "2026-12-03T22:24:46.016Z",
-   "version": "0.1.0",
-   "notes": "Module library: translations from bible.helloao.org only for widespread languages (140 of 1423)"
   }
  ],
- "latest": "20261204-144423"
+ "latest": "20261204-144616"
 }
