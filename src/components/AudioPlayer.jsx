@@ -97,7 +97,11 @@ function SleepPicker({ initial, active, onPick, onClose }) {
     </div>
   );
 }
-const BACK_AFTER = 3500; // через сколько после ручной прокрутки текст возвращается к звучащему стиху
+// Звучащий стих стоит на этой высоте от верха текста — над ним виден хвост прошлого (как слова песни в Apple Music)
+const TOP_GAP = 62;
+const VERSE_PAD = 10; // поле .ap-verse сверху
+// Стопка: остальные стихи на 10 % меньше; сменился стих — строки уезжают вверх одна за другой
+const BASE_TR = 'opacity .45s ease, color .45s ease, text-shadow .45s ease, transform .45s cubic-bezier(.2,.8,.2,1), background-color .2s';
 
 export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVol, sleepLeft }) {
   const ref = a.ref;
@@ -113,7 +117,8 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
   const drag = useRef(null);
   const closingRef = useRef(false);
   const manualRef = useRef(false);
-  const backTimer = useRef(null);
+  const [held, setHeld] = useState(null); // какой ползунок тянут: 'seek' | 'vol'
+  const prevActive = useRef(-1);
   const touching = useRef(false);
   const wheelAt = useRef(0);
   const placed = useRef(false); // первый раз ставим звучащий стих посередине без анимации
@@ -192,55 +197,94 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
   const verses = chap?.key === key ? chap.verses : [];
   const active = ref ? verses.findIndex(([n]) => n === ref.verse) : -1;
 
-  // Отступы сверху и снизу — чтобы и первый, и последний стих могли встать посередине
+  // Отступ снизу — чтобы и последний стих мог встать к верху; длинный стих набирается мельче, чтобы весь поместился
+  const fit = useCallback(() => {
+    const box = list.current;
+    if (!box) return;
+    box.style.setProperty('--ap-pad', `${Math.round(box.clientHeight)}px`);
+    // снизу текст затухает (последние 15 %) — стих должен кончаться выше
+    const avail = box.clientHeight * 0.85 - TOP_GAP - 8;
+    for (const el of box.querySelectorAll('.ap-verse')) {
+      el.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(el).fontSize);
+      while (el.offsetHeight - 2 * VERSE_PAD > avail && fs > 15) {
+        fs -= 2;
+        el.style.fontSize = `${fs}px`;
+      }
+    }
+  }, []);
   useLayoutEffect(() => {
     const box = list.current;
     if (!box) return;
-    const ro = new ResizeObserver(() => box.style.setProperty('--ap-pad', `${Math.round(box.clientHeight * 0.5)}px`));
+    const ro = new ResizeObserver(fit);
     ro.observe(box);
     return () => ro.disconnect();
-  }, []);
+  }, [fit]);
+  useLayoutEffect(fit, [verses, fit]);
 
+  const targetOf = (el) => Math.max(0, el.offsetTop + VERSE_PAD - TOP_GAP);
   const toActive = useCallback((smooth) => {
     const box = list.current;
     const el = box?.querySelector('.ap-verse.on');
     if (!box || !el) return;
-    const top = el.offsetTop - (box.clientHeight - el.offsetHeight) / 2;
-    box.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
+    box.scrollTo({ top: targetOf(el), behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
   }, []);
 
-  // Сменился звучащий стих — плавно ведём его к середине (если человек сейчас не листает сам)
+  // Соседний стих: текст встаёт на место сразу, а строки остаются, где были, и догоняют одна за другой
+  const cascade = (from, to) => {
+    const box = list.current;
+    const el = box?.querySelector('.ap-verse.on');
+    if (!box || !el) return;
+    const target = targetOf(el);
+    const d = target - box.scrollTop;
+    if (Math.abs(d) < 0.5) return;
+    if (reduceMotion() || Math.abs(d) > box.clientHeight * 1.2) return toActive(true);
+    const els = [...box.querySelectorAll('.ap-verse')];
+    const first = Math.max(0, Math.min(from < 0 ? to : from, to));
+    for (const v of els) {
+      v.style.transition = `${BASE_TR}, translate 0s`;
+      v.style.translate = `0 ${d}px`;
+    }
+    box.scrollTop = target;
+    void box.offsetHeight;
+    els.forEach((v, i) => {
+      const delay = i > first ? Math.min(0.36, (i - first) * 0.05) : 0;
+      v.style.transition = `${BASE_TR}, translate .55s cubic-bezier(.22,.9,.3,1) ${delay}s`;
+      v.style.translate = '0 0';
+    });
+  };
+
+  // Сменился звучащий стих — строки стопкой уезжают вверх (если человек сейчас не листает сам)
   useLayoutEffect(() => {
+    const from = prevActive.current;
+    prevActive.current = active;
     if (active < 0 || manualRef.current) return;
-    toActive(placed.current);
+    if (placed.current) cascade(from, active);
+    else toActive(false);
     placed.current = true;
   }, [active, verses, toActive]);
 
+  // Человек сам выбрал место (стих, кнопки, перемотка) — снова следим за звучащим стихом
   const endManual = useCallback(() => {
-    clearTimeout(backTimer.current);
+    if (!manualRef.current) return;
     manualRef.current = false;
     setManual(false);
-  }, []);
-  // Человек листает сам: размытие снимается, автопрокрутка ждёт; через BACK_AFTER без касаний — назад к стиху
+    requestAnimationFrame(() => toActive(true));
+  }, [toActive]);
+  // Человек листает сам: размытие снимается, текст сам не едет, пока не нажмут на стих
   const onUserScroll = () => {
-    if (!manualRef.current) {
-      manualRef.current = true;
-      setManual(true);
-    }
-    clearTimeout(backTimer.current);
-    backTimer.current = setTimeout(() => {
-      if (touching.current) return onUserScroll();
-      endManual();
-      toActive(true);
-    }, BACK_AFTER);
+    if (manualRef.current) return;
+    manualRef.current = true;
+    setManual(true);
   };
   const onScroll = () => {
-    if (touching.current || manualRef.current || Date.now() - wheelAt.current < 400) onUserScroll();
+    if (touching.current || Date.now() - wheelAt.current < 400) onUserScroll();
   };
-  useEffect(() => () => clearTimeout(backTimer.current), []);
 
   const pick = (n) => {
-    endManual();
+    if (n === ref.verse) return endManual();
+    manualRef.current = false;
+    setManual(false);
     playVerse({ book: ref.book, chapter: ref.chapter, verse: n });
   };
   // Стрелки вверх/вниз — между стихами (в порядке Tab стоит только звучащий стих)
@@ -286,6 +330,7 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
     const commit = () => {
       const v = +el.value;
       setSeek(null);
+      endManual();
       if (a.source !== 'tts') seekChapter(v);
       else if (verses[v - 1]) pick(verses[v - 1][0]);
     };
@@ -351,8 +396,12 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
         <div className="ap-controls">
           {a.error && <div className="ap-error">{a.error}</div>}
           <DownloadNote note={note} setNote={setNote} />
-          <div className="ap-seek">
+          <div className={`ap-seek ${held === 'seek' ? 'held' : ''}`}>
             <input
+              onPointerDown={() => setHeld('seek')}
+              onPointerUp={() => setHeld(null)}
+              onPointerCancel={() => setHeld(null)}
+              onLostPointerCapture={() => setHeld(null)}
               ref={seekEl}
               type="range"
               min={recorded ? 0 : 1}
@@ -378,21 +427,26 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
           </div>
 
           <div className="ap-transport">
-            <button className="ap-btn" onClick={() => stepVerse(-1)} aria-label={t('Предыдущий стих')}>
+            <button className="ap-btn" onClick={() => (endManual(), stepVerse(-1))} aria-label={t('Предыдущий стих')}>
               <SkipBack size={28} fill="currentColor" />
             </button>
             <button className="ap-btn ap-play" onClick={() => (a.playing ? pauseAudio() : resumeAudio())} aria-label={a.playing ? t('Пауза') : t('Слушать')}>
               {a.loading ? <Loader2 size={34} className="spin" /> : a.playing ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}
             </button>
-            <button className="ap-btn" onClick={() => stepVerse(1)} aria-label={t('Следующий стих')}>
+            <button className="ap-btn" onClick={() => (endManual(), stepVerse(1))} aria-label={t('Следующий стих')}>
               <SkipForward size={28} fill="currentColor" />
             </button>
           </div>
 
           {volOk && (
-            <div className="ap-volume">
+            <div className={`ap-volume ${held === 'vol' ? 'held' : ''}`}>
               <Volume1 size={18} aria-hidden="true" />
-              <input type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => setVol(+e.target.value)} aria-label={t('Громкость')} aria-valuetext={`${Math.round(vol * 100)}%`} style={{ '--p': `${vol * 100}%` }} />
+              <input
+                onPointerDown={() => setHeld('vol')}
+                onPointerUp={() => setHeld(null)}
+                onPointerCancel={() => setHeld(null)}
+                onLostPointerCapture={() => setHeld(null)}
+                type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => setVol(+e.target.value)} aria-label={t('Громкость')} aria-valuetext={`${Math.round(vol * 100)}%`} style={{ '--p': `${vol * 100}%` }} />
               <Volume2 size={18} aria-hidden="true" />
             </div>
           )}
