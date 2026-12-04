@@ -27,11 +27,15 @@ const gitFiles = gi >= 0 ? argv.slice(gi + 1) : [];
 const notes = (gi >= 0 ? argv.slice(0, gi) : argv).join(' ').trim() || process.env.DEPLOY_NOTES || 'Правка';
 const t0 = Date.now();
 const git = async (args, cwd) => (await run('git', args, { cwd, maxBuffer: 64 * 1024 * 1024 })).stdout.trim();
-// Коммит и push исходников — параллельно со сборкой и публикацией
+// Коммит исходников — сразу, параллельно со сборкой; push в main — после push сайта в тот же репозиторий
+// (одновременные push в один репозиторий GitHub отклоняет, и сайт уходил бы со второй попытки, ~10 с)
+let siteReady;
+const siteGate = new Promise((ok) => (siteReady = ok));
 const source = gitFiles.length
   ? (async () => {
       await git(['add', '--', ...gitFiles], root);
       await git(['commit', '-q', '-m', notes, '-m', 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'], root);
+      await siteGate;
       await git(['push', '-q', 'origin', 'main'], root);
       return `git: коммит и push — ${((Date.now() - t0) / 1000).toFixed(1)} с`;
     })().catch((e) => `git: ОШИБКА — ${e.message.split(String.fromCharCode(10))[0]}`)
@@ -128,7 +132,7 @@ async function publish(site) {
   }
 }
 
-const done = await Promise.all(SITES.map(publish));
+const done = await Promise.all(SITES.map((s, i) => (i === 0 ? publish(s).finally(() => siteReady()) : publish(s))));
 for (const l of done) console.log(l);
 console.log(`сайт: ${((Date.now() - t0) / 1000).toFixed(1)} с`);
 if (source) console.log(await source);
