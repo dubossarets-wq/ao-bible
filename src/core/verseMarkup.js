@@ -38,6 +38,8 @@ export function tokenize(text) {
       const strongs = s.split(/\s+/).filter(Boolean);
       const morph = m.split(/\s+/).filter(Boolean);
       if (strongs.length) tokens.push({ kind: 'w', text: word, strongs, morph, orig: o || null, italic });
+      // слово подстрочника без номера Стронга (у Винокурова в Ветхом Завете): оригинал под ним не теряем
+      else if (o) tokens.push({ kind: 'w', text: word, orig: o, italic });
       else pushPlain(word);
       i = end + 1;
     } else {
