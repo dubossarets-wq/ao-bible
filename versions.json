@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-145225",
+   "date": "2026-12-04T14:52:25.153Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: подпись выделенного стиха в панели действий без подсветки"
+  },
+  {
    "build": "20261204-145138",
    "date": "2026-12-04T14:51:38.472Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-04T09:53:07.838Z",
    "version": "0.1.0",
    "notes": "Player: lyrics like Apple Music (active verse near the top, others 10% smaller, cascade, no blur while scrolling until a verse is tapped, long verses fit); slim sliders that thicken while dragging"
-  },
-  {
-   "build": "20261204-091936",
-   "date": "2026-12-04T09:19:36.669Z",
-   "version": "0.1.0",
-   "notes": "Interlinear: easier sideways swipe"
   }
  ],
- "latest": "20261204-145138"
+ "latest": "20261204-145225"
 }
