@@ -43,7 +43,7 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
     el?.scrollIntoView({ block: 'nearest' });
   }, [ref.book, module?.id]);
 
-  const buttons = () => [...(listRef.current?.querySelectorAll('.dk-book') || [])];
+  const buttons = () => [...(listRef.current?.querySelectorAll('.dk-book') || [])].filter((b) => !b.closest('[inert]'));
   const onListKey = (e) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
     const all = buttons();
@@ -104,8 +104,9 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
                 <span>{s.label}</span>
                 <span className="dk-count">{s.groups.reduce((a, g) => a + g.list.length, 0)}</span>
               </button>
-              {!shut &&
-                s.groups.map((g) => (
+              <div className={`dk-testament-body${shut ? ' shut' : ''}`} inert={shut ? '' : undefined}>
+                <div className="dk-testament-inner">
+                  {s.groups.map((g) => (
                   <div key={g.id} className="dk-cat" style={{ '--cat': g.color }}>
                     <div className="dk-cat-name">{t(g.name)}</div>
                     <ul role="list">
@@ -123,6 +124,8 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
                     </ul>
                   </div>
                 ))}
+                </div>
+              </div>
             </section>
           );
         })}
