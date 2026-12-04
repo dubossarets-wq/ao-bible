@@ -214,7 +214,7 @@
   font-variant-numeric: tabular-nums; color: var(--text);
 }
 .dk-grid button:hover { background: var(--dk-hover); }
-.dk-grid button.on { background: var(--text); color: var(--bg); font-weight: 700; }
+.dk-grid button.on { background: var(--dk-sel); color: var(--text); font-weight: 650; }
 
 .dk-center { flex: 1; min-width: 0; display: flex; background: var(--dk-surface); }
 .dk-center > .split { flex: 1; min-width: 0; }
