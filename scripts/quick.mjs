@@ -114,11 +114,13 @@ async function publish(site) {
     await writeFile(listPath, JSON.stringify(list, null, 1));
     await git(['add', 'index.html', 'version.json', 'sw.js', 'i18n', `versions/${BUILD}`, 'versions.json'], dir);
     await git(['commit', '-q', '-m', `Версия ${BUILD}: ${notes}`], dir);
+    const tp = Date.now();
     try {
       await git(['push', '-q', site.remote, 'HEAD:gh-pages'], dir);
-      return `${site.label} — опубликовано: ${BUILD} — ${notes} (всего версий: ${list.versions.length})`;
+      return `${site.label} — опубликовано: ${BUILD} — ${notes} (всего версий: ${list.versions.length}; push ${((Date.now() - tp) / 1000).toFixed(1)} с${attempt ? ', со второй попытки' : ''})`;
     } catch (e) {
       if (attempt) throw e;
+      console.log(`${site.label}: push отклонён (${((Date.now() - tp) / 1000).toFixed(1)} с) — ${e.message.split(String.fromCharCode(10)).filter(Boolean).slice(-1)[0]}`);
       // Ветку обновила полная выкладка (release.mjs) — берём свежую и повторяем
       await git(['fetch', '-q', '--depth', '1', site.remote, 'gh-pages'], dir);
       await git(['reset', '-q', '--hard', 'FETCH_HEAD'], dir);
