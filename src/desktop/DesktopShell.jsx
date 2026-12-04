@@ -23,7 +23,7 @@ export const RIGHT_MAX = 560;
 export const RIGHT_DEF = 380;
 // Ширины левых панелей: от и до, по умолчанию (края тянутся мышью)
 const BOOKS_W = { min: 180, max: 420, def: 236 };
-const CHAPTERS_W = { min: 132, max: 360, def: 178 };
+const CHAPTERS_W = { min: 72, max: 360, def: 112 };
 const OVERLAY_BELOW = 1180; // уже — боковые панели выдвигаются поверх текста, а не сдвигают его
 
 function useWidth() {

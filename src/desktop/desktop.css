@@ -206,8 +206,9 @@
 .dk-book-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk-empty { padding: 12px 8px; color: var(--dk-muted); font-size: 13px; line-height: 1.5; }
 
-/* Сетка глав: колонок столько, сколько помещается по ширине панели */
-.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 3px; margin: 2px 0 14px; }
+/* Главы — столбиком, одна под другой */
+.dk-grid { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 2px 0 14px; }
+.dk-grid button { text-align: left; padding: 0 12px !important; }
 .dk-grid button {
   height: 32px; padding: 0; border: 0; border-radius: var(--dk-r-xs); background: none; font-size: 13px;
   font-variant-numeric: tabular-nums; color: var(--text);
