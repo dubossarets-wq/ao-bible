@@ -201,8 +201,7 @@
 .dk-testament-body.shut { grid-template-rows: 0fr; opacity: 0; }
 .dk-testament-inner { min-height: 0; overflow: hidden; }
 /* Раздел: тонкая полоса цвета раздела слева — те же цвета, что в выборе книги на телефоне */
-.dk-cat { margin: 2px 0 8px; padding: 2px 4px 4px; border-radius: var(--dk-r); background: color-mix(in srgb, var(--cat) 13%, transparent); }
-.dk-cat-name { padding: 4px 6px 3px; color: var(--dk-muted); font-size: 11.5px; font-weight: 600; }
+.dk-cat { margin: 2px 0 8px; padding: 4px; border-radius: var(--dk-r); background: color-mix(in srgb, var(--cat) 13%, transparent); }
 .dk-cat ul { list-style: none; margin: 0; padding: 0; }
 .dk-book {
   width: 100%; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: var(--dk-r-xs);

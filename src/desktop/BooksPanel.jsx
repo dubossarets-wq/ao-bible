@@ -107,8 +107,7 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
                 <div className="dk-testament-inner">
                   {s.groups.map((g) => (
                   <div key={g.id} className="dk-cat" style={{ '--cat': g.color }}>
-                    <div className="dk-cat-name">{t(g.name)}</div>
-                    <ul role="list">
+                    <ul role="list" aria-label={t(g.name)}>
                       {g.list.map((b) => {
                         const on = b.id === ref.book;
                         const meta = bookMeta(b.id);
