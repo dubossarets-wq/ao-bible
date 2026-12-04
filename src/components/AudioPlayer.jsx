@@ -6,7 +6,7 @@
 // Ниже — перемотка с временем, ⏮ ▶/⏸ ⏭, громкость, скорость, таймер сна, скачивание книги, закрытие.
 // Закрывается свайпом вниз за ручку или шапку, стрелкой вниз и клавишей Escape.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, X, Loader2, ChevronDown, ChevronsUpDown, Volume1, Volume2, Moon, AlignLeft, Check } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, X, Loader2, ChevronDown, ChevronsUpDown, Volume1, Volume2, Moon, AlignLeft, Check, Star } from 'lucide-react';
 import { pauseAudio, resumeAudio, stopAudio, stepVerse, setRate, setSleep, playVerse, seekChapter, useAudioTime, canSetVolume } from '../core/audio.js';
 import { getBook, getModule, loadOnlineChapter } from '../core/modules.js';
 import { isOnline } from '../core/apibible.js';
@@ -103,8 +103,14 @@ function SleepPicker({ initial, active, onPick, onClose }) {
 }
 // Перевод текста в проигрывателе: все переводы, где есть звучащая книга (и подстрочники, и читаемые по сети),
 // по языкам; сверху — плашки языков, чтобы оставить один
-function TextPicker({ list, current, onPick, onClose }) {
+function TextPicker({ bibles, has, current, onPick, onClose }) {
+  const { settings, setSettings } = useApp();
   const [lang, setLang] = useState(null);
+  // как выбор перевода в читалке: основной (★) — первым, подстрочники — внизу; без звучащей книги — бледные, в конце
+  const primary = settings?.primaryModule;
+  const ordered = [...bibles.filter((b) => b.id === primary), ...bibles.filter((b) => b.id !== primary)];
+  const byKind = [...ordered.filter((b) => !b.features?.interlinear), ...ordered.filter((b) => b.features?.interlinear)];
+  const list = [...byKind.filter(has), ...byKind.filter((b) => !has(b))];
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && (e.stopPropagation(), onClose());
     window.addEventListener('keydown', onKey, true);
@@ -125,14 +131,26 @@ function TextPicker({ list, current, onPick, onClose }) {
                 {list
                   .filter((m) => (m.language || 'ru') === l)
                   .map((m) => (
-                    <button key={m.id} className={`tp-row ${m.id === current ? 'on' : ''}`} onClick={() => onPick(m.id)} aria-current={m.id === current ? 'true' : undefined}>
-                      <span className="tp-name">
-                        <b>{m.name}</b>
-                        {(m.features?.interlinear || isOnline(m)) && <span className="tp-badge">{m.features?.interlinear ? t('Подстрочник') : t('По сети')}</span>}
-                        {m.title && m.title !== m.name && <small>{m.title}</small>}
-                      </span>
-                      {m.id === current && <Check size={20} aria-hidden="true" />}
-                    </button>
+                    <div key={m.id} className="tp-item">
+                      <button className={`tp-row ${m.id === current ? 'on' : ''}`} disabled={!has(m)} onClick={() => onPick(m.id)} aria-current={m.id === current ? 'true' : undefined}>
+                        <span className="tp-name">
+                          <b>{m.name}</b>
+                          {(m.features?.interlinear || isOnline(m)) && <span className="tp-badge">{m.features?.interlinear ? t('Подстрочник') : t('По сети')}</span>}
+                          {m.title && m.title !== m.name && <small>{m.title}</small>}
+                          {!has(m) && <small className="tp-missing">{t('Нет этой книги')}</small>}
+                        </span>
+                        {m.id === current && <Check size={20} aria-hidden="true" />}
+                      </button>
+                      {primary !== m.id ? (
+                        <button className="icon-btn subtle" title={t('Сделать основным')} aria-label={t('Сделать {name} основным переводом', { name: m.name })} onClick={() => setSettings({ primaryModule: m.id })}>
+                          <Star size={16} />
+                        </button>
+                      ) : (
+                        <span className="icon-btn subtle on" title={t('Основной перевод')} aria-label={t('Основной перевод')}>
+                          <Star size={16} fill="currentColor" />
+                        </span>
+                      )}
+                    </div>
                   ))}
               </section>
             ))}
@@ -548,7 +566,7 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
             </button>
           </div>
         </div>
-        {textOpen && <TextPicker list={(bibles || []).filter(hasBook)} current={textId} onPick={choosePick} onClose={() => setTextOpen(false)} />}
+        {textOpen && <TextPicker bibles={bibles || []} has={hasBook} current={textId} onPick={choosePick} onClose={() => setTextOpen(false)} />}
         {sleepOpen && (
           <SleepPicker
             initial={a.sleep?.minutes || 15}

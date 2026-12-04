@@ -1884,6 +1884,10 @@ html.has-tabbar .ap-controls { padding-bottom: calc(var(--tabbar-h, 0px) + 6px);
 .tp-langs { padding: 0 16px 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .tp-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px calc(8px + var(--tabbar-h, 0px)); }
 .tp-list h4 { margin: 12px 12px 4px; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: none; }
+.tp-item { display: flex; align-items: center; gap: 4px; }
+.tp-item .icon-btn.on { color: var(--accent); }
+.tp-row:disabled { opacity: .45; }
+.tp-missing { font-weight: 600; }
 .tp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: var(--text); text-align: left; }
 .tp-row.on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .tp-row svg { margin-left: auto; color: var(--accent); flex: none; }
