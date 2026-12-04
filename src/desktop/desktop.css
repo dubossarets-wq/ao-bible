@@ -229,6 +229,9 @@
 /* Стрелки глав ‹ › — внизу у краёв панели чтения; «Слушать» — по центру между ними (как на телефоне) */
 .dk .chap-nav:hover { background: var(--dk-raised); border-color: var(--dk-line-strong); }
 
+/* Кнопки «‹ Предыдущая книга» над первой главой на компьютере нет — книги выбирают слева */
+.dk .book-jump:has(.lucide-chevron-left) { display: none; }
+
 /* Проигрыватель — по центру области текста (отступы её краёв считает DesktopShell) */
 :root.dk-desk .audio-bar { left: calc(var(--dk-center-l, 0px) + 16px); right: calc(var(--dk-center-r, 0px) + 16px); }
 
