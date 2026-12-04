@@ -1507,5 +1507,7 @@
  "с фильтрами": "with filters",
  "Скрыть главы": "Hide chapters",
  "Ширина списка книг": "Book list width",
- "Ширина панели глав": "Chapter panel width"
+ "Ширина панели глав": "Chapter panel width",
+ "Найти перевод": "Find a translation",
+ "Перевод «{q}» не найден": "Translation “{q}” not found"
 }

@@ -1513,5 +1513,7 @@
  "с фильтрами": "avec filtres",
  "Скрыть главы": "Masquer les chapitres",
  "Ширина списка книг": "Largeur de la liste des livres",
- "Ширина панели глав": "Largeur du panneau des chapitres"
+ "Ширина панели глав": "Largeur du panneau des chapitres",
+ "Найти перевод": "Chercher une traduction",
+ "Перевод «{q}» не найден": "Traduction « {q} » introuvable"
 }
