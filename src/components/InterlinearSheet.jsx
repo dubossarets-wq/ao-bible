@@ -5,7 +5,7 @@
 // по словарю Стронга, подобранное по синодальному стиху. Записей чтения для Септуагинты нет.
 // В обоих Заветах есть и вкладка «Вульгата»: латинские слова (Климентина) слева направо, под словом — его начальная
 // форма и значение по словарю (бледным). Записей чтения и номеров Стронга у Вульгаты нет.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Loader2, Volume2, Square } from 'lucide-react';
 import BottomSheet from './BottomSheet.jsx';
 import { useApp } from '../App.jsx';
@@ -122,8 +122,22 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
     };
   }, [ref.book, ref.chapter, ref.verse, vin, lxx, vulg]);
 
+  // Свайп вбок: новый стих въезжает с той стороны, куда листали, и показывается с начала
+  const swiped = useRef(0);
+  const sourceRef = useRef(null);
+  React.useLayoutEffect(() => {
+    const body = sourceRef.current?.closest('.sheet-body');
+    const d = swiped.current;
+    if (!d || !body) return;
+    swiped.current = 0;
+    body.scrollTop = 0;
+    body.classList.remove('tab-in-l', 'tab-in-r');
+    void body.offsetWidth;
+    body.classList.add(d > 0 ? 'tab-in-r' : 'tab-in-l');
+  }, [state]);
+
   // Соседний стих по оригинальному тексту (с переходом через главу)
-  const step = async (d) => {
+  const step = async (d, bySwipe) => {
     const id = lxx ? LXX : vulg ? VULG : originalFor(ref.book);
     const book = id && (await getBook(id, ref.book));
     if (!book) return;
@@ -139,6 +153,7 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
       chapter += 1;
       verse = 1;
     }
+    swiped.current = bySwipe ? d : 0;
     setRef({ book: ref.book, chapter, verse });
   };
 
@@ -162,6 +177,7 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
       subtitle={subtitle}
       onClose={onClose}
       initial="full"
+      onSide={(d) => step(d, true)}
       headerExtra={
         <>
           {!noSound && (
@@ -188,7 +204,7 @@ export default function InterlinearSheet({ pane, payload, sheetId, onClose }) {
       {state.status === 'ok' && (
         <>
           {/* выбор перевода — строкой с меню, как «Тип модуля» в библиотеке */}
-          <label className="il-source">
+          <label className="il-source" ref={sourceRef}>
             <span>{t('Перевод')}</span>
             {ot ? (
               <select id="il-source-ot" value={vulg ? 'vulg' : lxx ? 'lxx' : 'heb'} onChange={(e) => setOtSource(e.target.value)}>

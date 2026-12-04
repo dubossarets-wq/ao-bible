@@ -22,7 +22,7 @@ const snaps = () => [SNAPS[0], belowBar(), SNAPS[2]];
 // стрелка ‹ уводит подменю вправо и возвращает в «Ещё»; крестик, свайп вниз и Escape закрывают оба окна.
 export const SheetBack = createContext(null);
 
-export default function BottomSheet({ title, subtitle, onClose, onBack, children, initial = 1, variant = 'normal', headerExtra, footer }) {
+export default function BottomSheet({ title, subtitle, onClose, onBack, children, initial = 1, variant = 'normal', headerExtra, footer, onSide }) {
   const full = initial === 'full';
   // Высота при открытии: на всю высоту (full), почти весь экран (wide), половина (0) или до верхней панели (остальные)
   const pushedInit = useContext(SheetBack);
@@ -36,6 +36,9 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
   const bodyRef = useRef(null);
   const backRef = useRef(null); // что делает «‹ Назад» в этом окне (если стрелка есть)
 
+  const sideRef = useRef(null); // своё листание вбок (в подстрочнике — соседний стих)
+  sideRef.current = onSide;
+
   // Свайп по окну влево/вправо — соседняя вкладка (если в окне есть ряд вкладок role="tablist");
   // вкладок нет или дальше листать некуда — назад к предыдущему меню (как стрелка ‹)
   useEffect(() => {
@@ -45,7 +48,7 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
     const SKIP = 'input, textarea, select, .tabs, .chips, .bg-photos, .theme-strip, .plan-grid, .maplibregl-map, .map-pane, [data-no-swipe]';
     const onStart = (e) => {
       const t0 = e.touches[0];
-      s = e.touches.length === 1 && !e.target.closest(SKIP) && (backRef.current || body.querySelector('.tabs[role="tablist"]')) ? { x: t0.clientX, y: t0.clientY, t: Date.now() } : null;
+      s = e.touches.length === 1 && !e.target.closest(SKIP) && (sideRef.current || backRef.current || body.querySelector('.tabs[role="tablist"]')) ? { x: t0.clientX, y: t0.clientY, t: Date.now() } : null;
     };
     const onEnd = (e) => {
       if (!s) return;
@@ -57,6 +60,7 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
       const quick = Date.now() - s.t < 700;
       s = null;
       if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      if (sideRef.current) return void sideRef.current(dx < 0 ? 1 : -1);
       const list = body.querySelector('.tabs[role="tablist"]');
       const tabs = list ? [...list.querySelectorAll('[role="tab"]')] : [];
       const cur = tabs.findIndex((x) => x.getAttribute('aria-selected') === 'true');
@@ -195,7 +199,7 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
             </button>
           )}
         </header>
-        <div className="sheet-body" data-swipe-back={onBack || push ? '' : undefined} ref={bodyRef} onAnimationEnd={(e) => e.target === bodyRef.current && bodyRef.current.classList.remove('tab-in-l', 'tab-in-r')}>
+        <div className="sheet-body" data-swipe-back={onBack || push ? '' : undefined} data-swipe-side={onSide ? '' : undefined} ref={bodyRef} onAnimationEnd={(e) => e.target === bodyRef.current && bodyRef.current.classList.remove('tab-in-l', 'tab-in-r')}>
           {children}
         </div>
         {footer && <div className="sheet-foot">{footer}</div>}
