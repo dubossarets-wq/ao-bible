@@ -1849,7 +1849,22 @@ html.has-tabbar .ap-controls { padding-bottom: calc(var(--tabbar-h, 0px) + 6px);
 .ap-seek input::-webkit-slider-thumb, .ap-volume input::-webkit-slider-thumb { width: 2px; height: 6px; margin-top: 0; background: transparent; box-shadow: none; }
 .ap-seek input::-moz-range-track, .ap-volume input::-moz-range-track, .ap-seek input::-moz-range-progress, .ap-volume input::-moz-range-progress { height: 6px; border-radius: 7px; }
 .ap-seek input::-moz-range-thumb, .ap-volume input::-moz-range-thumb { width: 0; height: 0; background: transparent; }
-.ap-seek.held input, .ap-volume.held input { transform: scaleX(1.03); }
+/* как стеклянные ползунки iOS 26 (без стекла): палец лёг — полоса пружинисто вырастает целиком (шире и толще, с лёгким
+   отскоком), подписи времени и значки громкости крупнеют и расходятся вместе с ней; за край — тянется резинкой (--st, --sx
+   ставит AudioPlayer.jsx), отпустили — пружинит назад */
+.ap-seek input, .ap-volume input { transition: transform .38s cubic-bezier(.34,1.56,.64,1); }
+.ap-seek input::-webkit-slider-runnable-track, .ap-volume input::-webkit-slider-runnable-track { transition: height .38s cubic-bezier(.34,1.56,.64,1); }
+.ap-seek.held input, .ap-volume.held input { transform: translateX(calc(var(--st, 0px) / 2)) scaleX(calc(1.045 * var(--sx, 1))) scaleY(calc(2 - var(--sx, 1))); }
+.ap-seek.stretching input, .ap-volume.stretching input, .ap-seek.stretching .ap-times span, .ap-volume.stretching svg { transition-duration: 0s; }
+.ap-times span, .ap-volume svg { transition: transform .38s cubic-bezier(.34,1.56,.64,1), color .2s; }
+.ap-times span:first-child { transform-origin: 0 0; }
+.ap-times span:last-child { transform-origin: 100% 0; }
+.ap-times span:only-child { transform-origin: 50% 0; }
+.ap-seek.held .ap-times span:first-child { transform: translate(calc(-8px + min(0px, var(--st, 0px))), 4px) scale(1.22); }
+.ap-seek.held .ap-times span:last-child { transform: translate(calc(8px + max(0px, var(--st, 0px))), 4px) scale(1.22); }
+.ap-seek.held .ap-times span:only-child { transform: translate(calc(var(--st, 0px) / 2), 4px) scale(1.22); }
+.ap-volume.held svg:first-child { transform: translateX(calc(-8px + min(0px, var(--st, 0px)))) scale(1.25); color: var(--text); }
+.ap-volume.held svg:last-child { transform: translateX(calc(8px + max(0px, var(--st, 0px)))) scale(1.25); color: var(--text); }
 .ap-seek.held input::-webkit-slider-runnable-track, .ap-volume.held input::-webkit-slider-runnable-track { height: 14px; }
 .ap-seek.held input::-webkit-slider-thumb, .ap-volume.held input::-webkit-slider-thumb { height: 14px; }
 .ap-seek.held input::-moz-range-track, .ap-volume.held input::-moz-range-track, .ap-seek.held input::-moz-range-progress, .ap-volume.held input::-moz-range-progress { height: 14px; }
@@ -2514,3 +2529,4 @@ html.is-android .tab-pill { bottom: calc(6px + env(safe-area-inset-bottom, 0px))
 .il-source select option { color: var(--text); background: var(--bg); }
 .il-source select:focus-visible { text-decoration: underline; }
 .il-source svg { flex: none; pointer-events: none; }
+.ap-seek input:focus:not(:focus-visible), .ap-volume input:focus:not(:focus-visible) { outline: none; }

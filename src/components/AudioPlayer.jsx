@@ -197,6 +197,26 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
   const closingRef = useRef(false);
   const manualRef = useRef(false);
   const [held, setHeld] = useState(null); // какой ползунок тянут: 'seek' | 'vol'
+  // Поведение стеклянного ползунка iOS 26: палец ушёл за край — полоса тянется за ним резинкой (и подписи с ней),
+  // отпустили — пружинит назад (переход в CSS)
+  const stretchMove = (e) => {
+    if (!held || e.buttons === 0) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const over = e.clientX > r.right ? e.clientX - r.right : e.clientX < r.left ? e.clientX - r.left : 0;
+    const st = Math.sign(over) * 28 * (1 - 1 / ((Math.abs(over) / 28) * 0.8 + 1));
+    const box = el.parentElement;
+    box.style.setProperty('--st', `${st.toFixed(1)}px`);
+    box.style.setProperty('--sx', (1 + Math.abs(st) / Math.max(1, r.width)).toFixed(4));
+    box.classList.toggle('stretching', st !== 0);
+  };
+  const stretchEnd = (e) => {
+    const box = e.currentTarget.parentElement;
+    box.style.removeProperty('--st');
+    box.style.removeProperty('--sx');
+    box.classList.remove('stretching');
+    setHeld(null);
+  };
   const prevActive = useRef(-1);
   const touching = useRef(false);
   const wheelAt = useRef(0);
@@ -500,9 +520,10 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
           <div className={`ap-seek ${held === 'seek' ? 'held' : ''}`}>
             <input
               onPointerDown={() => setHeld('seek')}
-              onPointerUp={() => setHeld(null)}
-              onPointerCancel={() => setHeld(null)}
-              onLostPointerCapture={() => setHeld(null)}
+              onPointerMove={stretchMove}
+              onPointerUp={stretchEnd}
+              onPointerCancel={stretchEnd}
+              onLostPointerCapture={stretchEnd}
               ref={seekEl}
               type="range"
               min={recorded ? 0 : 1}
@@ -544,9 +565,10 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
               <Volume1 size={18} aria-hidden="true" />
               <input
                 onPointerDown={() => setHeld('vol')}
-                onPointerUp={() => setHeld(null)}
-                onPointerCancel={() => setHeld(null)}
-                onLostPointerCapture={() => setHeld(null)}
+                onPointerMove={stretchMove}
+                onPointerUp={stretchEnd}
+                onPointerCancel={stretchEnd}
+                onLostPointerCapture={stretchEnd}
                 type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => setVol(+e.target.value)} aria-label={t('Громкость')} aria-valuetext={`${Math.round(vol * 100)}%`} style={{ '--p': `${vol * 100}%` }} />
               <Volume2 size={18} aria-hidden="true" />
             </div>
