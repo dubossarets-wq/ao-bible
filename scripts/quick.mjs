@@ -1,6 +1,8 @@
 // Быстрая выкладка правки в основное (оба адреса: github.io/ao-bible и aobible.app) — секунды, а не минуты.
 //
-//   node scripts/quick.mjs "Что сделано"
+//   node scripts/quick.mjs "Что сделано" [--git файл1 файл2 …]
+//
+// С --git те же файлы одновременно коммитятся и отправляются в origin main (параллельно с публикацией).
 //
 // Собирает только код и стили (esbuild) и подставляет их в уже собранную dist/pwa/index.html; модули,
 // иконки, планы не трогает (их выкладывает полная сборка — node scripts/release.mjs prod). Публикует
@@ -19,9 +21,21 @@ const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist/pwa');
 const PAGES = 'G:/Kolos/Служебное/pages';
-const notes = process.argv.slice(2).join(' ').trim() || process.env.DEPLOY_NOTES || 'Правка';
+const argv = process.argv.slice(2);
+const gi = argv.indexOf('--git');
+const gitFiles = gi >= 0 ? argv.slice(gi + 1) : [];
+const notes = (gi >= 0 ? argv.slice(0, gi) : argv).join(' ').trim() || process.env.DEPLOY_NOTES || 'Правка';
 const t0 = Date.now();
 const git = async (args, cwd) => (await run('git', args, { cwd, maxBuffer: 64 * 1024 * 1024 })).stdout.trim();
+// Коммит и push исходников — параллельно со сборкой и публикацией
+const source = gitFiles.length
+  ? (async () => {
+      await git(['add', '--', ...gitFiles], root);
+      await git(['commit', '-q', '-m', notes, '-m', 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'], root);
+      await git(['push', '-q', 'origin', 'main'], root);
+      return `git: коммит и push — ${((Date.now() - t0) / 1000).toFixed(1)} с`;
+    })().catch((e) => `git: ОШИБКА — ${e.message.split(String.fromCharCode(10))[0]}`)
+  : null;
 
 if (!existsSync(path.join(dist, 'index.html'))) {
   console.error('Нет dist/pwa — сначала полная сборка: node scripts/release.mjs prod');
@@ -114,4 +128,6 @@ async function publish(site) {
 
 const done = await Promise.all(SITES.map(publish));
 for (const l of done) console.log(l);
+console.log(`сайт: ${((Date.now() - t0) / 1000).toFixed(1)} с`);
+if (source) console.log(await source);
 console.log(`всего: ${((Date.now() - t0) / 1000).toFixed(1)} с`);
