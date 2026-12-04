@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-145901",
+   "date": "2026-12-04T14:59:01.225Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: соседние главы и «Слушать» — в верхней панели"
+  },
+  {
    "build": "20261204-145755",
    "date": "2026-12-04T14:57:55.653Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-04T11:13:32.115Z",
    "version": "0.1.0",
    "notes": "Player sliders: springy grow, rubber-band stretch past the ends, time labels and volume icons grow with the bar"
-  },
-  {
-   "build": "20261204-110110",
-   "date": "2026-12-04T11:01:10.029Z",
-   "version": "0.1.0",
-   "notes": "Player: text picker lists all translations like the reader's picker (primary star first, interlinears last, ones without the book dimmed)"
   }
  ],
- "latest": "20261204-145755"
+ "latest": "20261204-145901"
 }
