@@ -59,8 +59,9 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
       const dy = t1.clientY - s.y;
       const quick = Date.now() - s.t < 700;
       s = null;
+      // своё листание (стихи подстрочника) — легче вкладок: хватает короткого движения под любым пологим углом
+      if (sideRef.current) return void (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.1 && sideRef.current(dx < 0 ? 1 : -1));
       if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      if (sideRef.current) return void sideRef.current(dx < 0 ? 1 : -1);
       const list = body.querySelector('.tabs[role="tablist"]');
       const tabs = list ? [...list.querySelectorAll('[role="tab"]')] : [];
       const cur = tabs.findIndex((x) => x.getAttribute('aria-selected') === 'true');
