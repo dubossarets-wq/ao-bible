@@ -102,7 +102,6 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
               <button className="dk-testament-head" aria-expanded={!shut} onClick={() => setClosed((c) => ({ ...c, [s.id]: !c[s.id] }))}>
                 <ChevronDown size={15} className="dk-chev" aria-hidden="true" />
                 <span>{s.label}</span>
-                <span className="dk-count">{s.groups.reduce((a, g) => a + g.list.length, 0)}</span>
               </button>
               <div className={`dk-testament-body${shut ? ' shut' : ''}`} inert={shut ? '' : undefined}>
                 <div className="dk-testament-inner">

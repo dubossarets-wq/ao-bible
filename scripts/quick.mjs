@@ -34,7 +34,7 @@ const siteGate = new Promise((ok) => (siteReady = ok));
 const source = gitFiles.length
   ? (async () => {
       await git(['add', '--', ...gitFiles], root);
-      await git(['commit', '-q', '-m', notes, '-m', 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'], root);
+      await git(['commit', '-q', '-m', notes, '-m', 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'], root);
       await siteGate;
       await git(['push', '-q', 'origin', 'main'], root);
       return `git: коммит и push — ${((Date.now() - t0) / 1000).toFixed(1)} с`;
