@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-143937",
+   "date": "2026-12-04T14:39:37.818Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: значок иллюстрации меньше, название книги над главами не обрезается"
+  },
+  {
    "build": "20261204-143848",
    "date": "2026-12-04T14:38:48.286Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-03T22:13:17.400Z",
    "version": "0.1.0",
    "notes": "Interlinear: translation chosen from a menu row; Vinokurov named for both Testaments; the Vinokurov module updates itself; scroll check in smoke test starts at the chapter top"
-  },
-  {
-   "build": "20261203-214906",
-   "date": "2026-12-03T21:49:06.475Z",
-   "version": "0.1.0",
-   "notes": "Septuagint interlinear: A. Vinokurov's translation under the Greek words (OT books of the interlinear module); Strong-number only dictionary glosses; remove 'with the author's permission'"
   }
  ],
- "latest": "20261204-143848"
+ "latest": "20261204-143937"
 }
