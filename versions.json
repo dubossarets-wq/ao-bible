@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-111332",
+   "date": "2026-12-04T11:13:32.115Z",
+   "version": "0.1.0",
+   "notes": "Player sliders: springy grow, rubber-band stretch past the ends, time labels and volume icons grow with the bar"
+  },
+  {
    "build": "20261204-110110",
    "date": "2026-12-04T11:01:10.029Z",
    "version": "0.1.0",
@@ -763,5 +769,5 @@
    "notes": "Неканонические книги, откат версий, исправления для iPhone"
   }
  ],
- "latest": "20261204-110110"
+ "latest": "20261204-111332"
 }
