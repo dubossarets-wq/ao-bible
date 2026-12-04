@@ -46,7 +46,26 @@ const check = (name, ok, extra = '') => {
 // Навигация: на телефоне (уже 900 px) — нижняя панель вкладок, пункты меню ⋮ — в листе «Ещё»;
 // на компьютере — поиск и ⋮ в верхней панели. Помощники работают с обеими.
 const SEARCH = '.tabbar .tab-search, .pane-slot.first .tb-search';
-const MORE = '.tabbar .tab-more, .pane-slot.first .tb-more';
+// Компьютер (≥ 900 × 560, src/desktop): у одной панели чтения шапки нет — место, перевод, «назад», поиск и меню ⋮
+// в верхней панели .dk-top; окна изучения (словарь, заметка, закладки, оформление) — в правой панели.
+// Текст места читаем из шапки панели (.tb-ref): она скрыта, но обновляется так же.
+const REF_BTN = '.pane-slot.first .tb-ref:visible, .dk-pill-ref';
+const BACK_BTN = '.pane-slot.first [aria-label="Назад по истории"]:visible, .dk-top [aria-label="Назад"]';
+async function openModules(page) {
+  if (await page.locator('.pane-slot.first .tb-module').isVisible()) return page.click('.pane-slot.first .tb-module');
+  await page.click('.dk-pill-module');
+  await page.click('.dk-menu-item:has-text("Все переводы")');
+}
+// Полный поиск: на телефоне — вкладка; на компьютере — «Все результаты» выпадающего списка поиска наверху
+async function openSearch(page) {
+  if (await page.locator('.dk-search').count()) {
+    await page.fill('.dk-search input', 'Бог');
+    await page.click('.dk-search-item:has-text("Все результаты")');
+    return page.waitForSelector('#search-input');
+  }
+  return page.click(SEARCH);
+}
+const MORE = '.tabbar .tab-more, .pane-slot.first .tb-more, .dk-top .dk-group-end .dk-icon-btn';
 const menuItem = (text) => `.menu .menu-item:has-text("${text}"), .sheet .more-list .menu-item:has-text("${text}")`;
 async function menu(page, text) {
   await page.click(MORE);
@@ -76,7 +95,7 @@ async function run(label, viewport, isMobile) {
   const refLabel = await page.textContent('.tb-ref');
   check(`${label}: первое открытие — Бытие 1:1`, /Быт\. 1:1$/.test(refLabel.trim()), refLabel);
   // Дальше проверки идут на Нав 13:32
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#v-13-32');
@@ -92,19 +111,29 @@ async function run(label, viewport, isMobile) {
     top: [...document.querySelectorAll('.pane-slot.first .toolbar > *')].map((e) => e.className).join(' '),
   }));
   if (isMobile) check(`${label}: панель вкладок и простая верхняя панель`, nav.tabs === 'Планы|Поиск|Библия|Закладки|Ещё' && !/tb-more|tb-search/.test(nav.top), `${nav.tabs}; ${nav.top}`);
-  // поиск в шапке — только у нескольких панелей; у одной — во вкладках
-  else check(`${label}: на широком экране вкладки внизу, ⋮ наверху, поиск — во вкладках`, nav.tabs === 'Планы|Поиск|Библия|Закладки|Ещё' && !/tb-search/.test(nav.top) && /tb-menu-wrap/.test(nav.top), `${nav.tabs}; ${nav.top}`);
+  // компьютер: без вкладок внизу; наверху — поиск, перевод, место и ⋮; слева — книги и главы; шапка панели скрыта
+  else {
+    const dk = await page.evaluate(() => ({
+      top: !!document.querySelector('.dk-top .dk-search input') && !!document.querySelector('.dk-top .dk-pill-module') && !!document.querySelector('.dk-top .dk-pill-ref') && !!document.querySelector('.dk-top .dk-group-end .dk-icon-btn'),
+      books: document.querySelectorAll('.dk-books .dk-book').length,
+      activeBook: document.querySelector('.dk-books .dk-book.on .dk-book-name')?.textContent,
+      chapters: document.querySelectorAll('.dk-chapters .dk-grid-ch button').length,
+      paneBar: getComputedStyle(document.querySelector('.pane-slot.first .toolbar')).display,
+    }));
+    check(`${label}: рабочее пространство — верхняя панель, книги, главы`, !nav.tabs && dk.top && dk.books >= 66 && dk.activeBook === 'Иисус Навин' && dk.chapters === 24 && dk.paneBar === 'none', JSON.stringify(dk));
+  }
   // Круглые стрелки соседней главы; «Слушать» — по центру между ними, всё — над вкладками
   const geo = await page.evaluate(() => {
     const r = (s) => document.querySelector(s)?.getBoundingClientRect();
     const tab = r('.tabbar');
-    return { next: r('.chap-nav.next'), prev: r('.chap-nav.prev'), fab: r('.listen-fab'), tabTop: tab ? tab.top : innerHeight, vw: document.querySelector('.pane-slot.first .reader').getBoundingClientRect().width };
+    const rd = document.querySelector('.pane-slot.first .reader').getBoundingClientRect();
+    return { next: r('.chap-nav.next'), prev: r('.chap-nav.prev'), fab: r('.listen-fab'), tabTop: tab ? tab.top : innerHeight, vw: rd.width, vl: rd.left };
   });
-  check(`${label}: стрелки глав`, !!geo.next && !!geo.prev && geo.next.bottom <= geo.tabTop && geo.fab.bottom <= geo.tabTop && geo.fab.left > geo.prev.right && geo.fab.right < geo.next.left && Math.abs((geo.fab.left + geo.fab.right) / 2 - geo.vw / 2) < 4, JSON.stringify({ next: Math.round(geo.next?.bottom), fab: Math.round(geo.fab?.bottom), fabX: Math.round(geo.fab?.left), tab: Math.round(geo.tabTop) }));
+  check(`${label}: стрелки глав`, !!geo.next && !!geo.prev && geo.next.bottom <= geo.tabTop && geo.fab.bottom <= geo.tabTop && geo.fab.left > geo.prev.right && geo.fab.right < geo.next.left && Math.abs((geo.fab.left + geo.fab.right) / 2 - geo.vl - geo.vw / 2) < 4, JSON.stringify({ next: Math.round(geo.next?.bottom), fab: Math.round(geo.fab?.bottom), fabX: Math.round(geo.fab?.left), tab: Math.round(geo.tabTop) }));
   await page.click('.pane-slot.first .chap-nav.next');
   await page.waitForTimeout(700);
   const nextRef = await page.textContent('.pane-slot.first .tb-ref');
-  await page.click('.pane-slot.first [aria-label="Назад по истории"]');
+  await page.click(BACK_BTN);
   await page.waitForTimeout(700);
   check(`${label}: стрелка › — следующая глава, «назад» возвращает`, nextRef.includes('Нав. 14:1') && (await page.textContent('.pane-slot.first .tb-ref')).includes('Нав. 13:3'), nextRef);
   if (isMobile) {
@@ -177,7 +206,7 @@ async function run(label, viewport, isMobile) {
   const title = await page.textContent('.sheet-title');
   check(`${label}: словарная панель`, title.includes('Господь'), title);
   // доля высоты, свободной над нижними вкладками (окно не заходит под них)
-  const sheetH = await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().height / (document.querySelector('.tabbar')?.getBoundingClientRect().top || window.innerHeight));
+  const sheetH = await page.evaluate(() => document.querySelector('.sheet, .dk-dock-sheet').getBoundingClientRect().height / ((document.querySelector('.tabbar')?.getBoundingClientRect().top || window.innerHeight) - (document.querySelector('.dk-top')?.getBoundingClientRect().bottom || 0)));
   check(`${label}: статья Стронга на всю высоту`, sheetH > 0.9, sheetH.toFixed(2));
   const lemma = await page.textContent('.orig.hebrew');
   check(`${label}: статья с ивритом`, /[\u0590-\u05FF]/.test(lemma), lemma);
@@ -225,7 +254,7 @@ async function run(label, viewport, isMobile) {
   check(`${label}: закрытие второй панели`, after === 1 && ref0.includes('Нав. 13:3'), ref0);
 
   // Поиск
-  await page.click(SEARCH);
+  await openSearch(page);
   // Ссылка через пробел — карточка перехода с текстом стиха
   await page.fill('#search-input', 'Ин 3 6');
   await page.waitForSelector('.ref-hit', { timeout: 5000 });
@@ -250,7 +279,7 @@ async function run(label, viewport, isMobile) {
   await page.screenshot({ path: `${shots}/${label}-7-jump.png` });
 
   // Назад по истории
-  await page.click('.tb-hist[aria-label="Назад по истории"]');
+  await page.click(BACK_BTN);
   await page.waitForTimeout(800);
   const ref3 = await page.textContent('.tb-ref');
   check(`${label}: назад по истории`, ref3.includes('Нав.'), ref3);
@@ -311,7 +340,7 @@ async function run(label, viewport, isMobile) {
   await page.evaluate((b) => { localStorage.setItem('aob.autoUpdate2', '0'); localStorage.setItem('aob.activeBuild', b); }, build);
   await page.route('**/versions.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fakeVersions) }));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await page.waitForSelector('.tabbar .update-dot, .pane-slot.first .update-dot', { timeout: 10000 });
+  await page.waitForSelector('.tabbar .update-dot, .pane-slot.first .update-dot, .dk-top .update-dot', { timeout: 10000 });
   check(`${label}: не обновляется само`, (await page.evaluate(() => localStorage.getItem('aob.activeBuild'))) === build && !page.url().includes('versions/'), build);
   await page.click(MORE);
   const upd = await page.textContent(menuItem('Обновить приложение'));
@@ -348,10 +377,10 @@ async function run(label, viewport, isMobile) {
   check(`${label}: стрелка раскрывает подробности`, details.includes('Public Domain') && details.includes('Товит'), details.slice(0, 60));
   await page.keyboard.press('Escape');
   await page.waitForSelector('.sheet', { state: 'detached' });
-  await page.click('.pane-slot.first .tb-module');
+  await openModules(page);
   await page.locator('.pick-row', { hasText: 'RST НК' }).click();
   await page.waitForTimeout(500);
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.click('.bn-seg [role=tab]:has-text("Ветхий Завет")'); // неканонические книги — в Ветхом Завете
   const stars = await page.$$eval('.bc-dc', (e) => e.length);
   await page.fill('#ref-input', 'Тов 1:3');
@@ -373,10 +402,10 @@ async function run(label, viewport, isMobile) {
     await page.locator('.mod-card .badge.ok').waitFor({ timeout: 60000 });
     await page.keyboard.press('Escape');
     await page.waitForSelector('.sheet', { state: 'detached' });
-    await page.click('.pane-slot.first .tb-module');
+    await openModules(page);
     await page.locator('.pick-row', { hasText: 'RST А' }).click();
     await page.waitForTimeout(500);
-    await page.click('.pane-slot.first .tb-ref');
+    await page.click(REF_BTN);
     const groups = await page.$$eval('.bn-seg [role=tab]', (e) => e.map((x) => x.textContent));
     await page.click('.bn-seg [role=tab]:has-text("Неканон")');
     await page.locator('.book-cell', { hasText: 'Завещание Левия' }).click();
@@ -385,14 +414,14 @@ async function run(label, viewport, isMobile) {
     await page.waitForSelector('#v-1-1', { timeout: 15000 });
     const lvRef = await page.textContent('.pane-slot.first .tb-ref');
     check(`${label}: импорт неканонических книг`, groups.includes('Неканон') && lvRef.includes('1:1'), `${groups.join(', ')}; ${lvRef}`);
-    await page.click('.pane-slot.first .tb-module');
+    await openModules(page);
     await page.locator('.pick-row', { hasText: 'RST+' }).click();
     await page.waitForTimeout(400);
   }
-  await page.click('.pane-slot.first .tb-module');
+  await openModules(page);
   await page.locator('.pick-row', { hasText: 'RST+' }).click();
   await page.waitForTimeout(300);
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -419,7 +448,7 @@ async function run(label, viewport, isMobile) {
 
   // Город в стихе → «Карта» в выборке → карта во второй половине с одной точкой
   await page.waitForFunction(async () => { const r = indexedDB.open('ao-bible'); const db = await new Promise((ok) => (r.onsuccess = () => ok(r.result))); const n = await new Promise((ok) => { const q = db.transaction('modules').objectStore('modules').getAllKeys(); q.onsuccess = () => ok(q.result); }); return n.includes('bible-places'); }, null, { timeout: 90000, polling: 1000 });
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 14:15');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#v-14-15');
@@ -463,7 +492,7 @@ async function run(label, viewport, isMobile) {
   await page.screenshot({ path: `${shots}/${label}-7h-satellite.png` });
   await page.click('[aria-label="Закрыть карту"]');
   await page.waitForTimeout(300);
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -516,7 +545,7 @@ async function run(label, viewport, isMobile) {
   await page.waitForTimeout(80);
   const liveAfter = await page.textContent('.pane-slot.first .tb-ref');
   check(`${label}: стих в панели обновляется сразу`, liveBefore !== liveAfter, `${liveBefore} → ${liveAfter} за 80 мс`);
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -536,7 +565,7 @@ async function run(label, viewport, isMobile) {
   await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('aob.settings') || '{}'); st.focusMode = false; localStorage.setItem('aob.settings', JSON.stringify(st)); });
   await page.reload();
   await page.waitForSelector('.verse', { timeout: 30000 });
-  await page.click('.pane-slot.first .tb-ref');
+  await page.click(REF_BTN);
   await page.fill('#ref-input', 'Нав 13:32');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(600);
@@ -544,7 +573,7 @@ async function run(label, viewport, isMobile) {
   // Настройки: тёмная тема и размер шрифта
   // Тема — лентой кружков прямо на главном экране «Оформления»
   await menu(page, 'Оформление');
-  await page.click('.sheet .theme-tile:has-text("Тёмная")');
+  await page.click('.sheet .theme-tile:has-text("Тёмная"), .dk-dock-sheet .theme-tile:has-text("Тёмная")');
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.reader')).backgroundColor);
   check(`${label}: тёмная тема`, bg === 'rgb(22, 22, 23)', bg);
   await page.screenshot({ path: `${shots}/${label}-8-settings.png` });
@@ -599,7 +628,7 @@ try {
   await run('mobile', { width: 390, height: 844 }, true);
   await run('desktop', { width: 1366, height: 860 }, false);
 } catch (e) {
-  results.push('FAIL исключение: ' + e.message.split('\n')[0]);
+  results.push('FAIL исключение: ' + e.message.split('\n').slice(0, 3).join(' '));
 }
 console.log(results.join('\n'));
 await browser.close();

@@ -32,7 +32,7 @@ import Welcome from './Welcome.jsx';
 import ImageViewer from './ImageViewer.jsx';
 import MoreSheet from './MoreSheet.jsx';
 
-const KINDS = {
+export const KINDS = {
   dict: DictionaryBottomSheet,
   xrefs: CrossReferencesSheet,
   nav: BookNavigator,

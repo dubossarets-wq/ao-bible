@@ -11,7 +11,8 @@ import WordPopover from './components/WordPopover.jsx';
 import AudioBar from './components/AudioBar.jsx';
 import TourOverlay from './components/TourOverlay.jsx';
 import TabBar from './components/TabBar.jsx';
-import { isPhoneLayout } from './core/layout.js';
+import { isPhoneLayout, useDesktopLayout } from './core/layout.js';
+import DesktopShell, { DOCK_KINDS } from './desktop/DesktopShell.jsx';
 import { fitsTranslation, detachFollow, audioState } from './core/audio.js';
 import { useSermons } from './core/sermons.js';
 import { pendingNews, markNewsSeen } from './core/whatsNew.js';
@@ -106,6 +107,10 @@ export default function App() {
 
   const [panes, setPanes] = usePersistentState('panes', () => [newPane(DEFAULT_SETTINGS.primaryModule), null]);
   const [sheet, setSheet] = useState(null);
+  // Компьютер/планшет (src/desktop): окна изучения открываются не поверх текста, а в правой панели (dock).
+  // На телефоне desk = false — всё как прежде.
+  const desk = useDesktopLayout();
+  const [dock, setDock] = useState(null);
   // Напоминание о плане (приложение из Google Play): нажатие на уведомление открывает планы;
   // расписание пересобирается при запуске и при каждом изменении планов (отметили день — завтра другой текст)
   useEffect(() => startReminders(() => setSheet({ kind: 'plans', pane: 0, payload: {}, id: Date.now() })), []);
@@ -681,7 +686,12 @@ export default function App() {
     openPlaceMap,
     closePlaceMap,
     sheet,
-    openSheet: (kind, pane = 0, payload = {}) => setSheet({ kind, pane, payload, id: Date.now() }),
+    openSheet: (kind, pane = 0, payload = {}) =>
+      desk && DOCK_KINDS.has(kind) && !payload?.backTo && !payload?.returnTo ? setDock({ kind, pane, payload, id: Date.now() }) : setSheet({ kind, pane, payload, id: Date.now() }),
+    desk,
+    dock,
+    setDock,
+    closeDock: () => setDock(null),
     updates,
     popover,
     openPopover: (p) => setPopover({ ...p, id: Date.now() + Math.random() }),
@@ -723,9 +733,9 @@ export default function App() {
   const tabbar = ready; // нижнее меню — на любой ширине (на широком экране — капсула по центру)
   return (
     <AppCtx.Provider value={ctx}>
-      <div className={`app${tabbar ? ' with-tabbar' : ''}`}>
-        {modules === null ? null : ready ? <SplitScreenReader /> : <Bootstrap />}
-        {tabbar && <TabBar />}
+      <div className={`app${desk ? ' dk' : tabbar ? ' with-tabbar' : ''}`}>
+        {modules === null ? null : ready ? desk ? <DesktopShell /> : <SplitScreenReader /> : <Bootstrap />}
+        {tabbar && !desk && <TabBar />}
         <SheetHost />
         <WordPopover />
         <AudioBar />

@@ -22,6 +22,10 @@ const snaps = () => [SNAPS[0], belowBar(), SNAPS[2]];
 // стрелка ‹ уводит подменю вправо и возвращает в «Ещё»; крестик, свайп вниз и Escape закрывают оба окна.
 export const SheetBack = createContext(null);
 
+// Компьютерная раскладка (src/desktop): окно показывается встроенным в правую панель — без затемнения, ручки
+// и перетаскивания. На телефоне контекста нет (null) — разметка и поведение прежние.
+export const DockCtx = createContext(null);
+
 export default function BottomSheet({ title, subtitle, onClose, onBack, children, initial = 1, variant = 'normal', headerExtra, footer, onSide }) {
   const full = initial === 'full';
   // Высота при открытии: на всю высоту (full), почти весь экран (wide), половина (0) или до верхней панели (остальные)
@@ -93,6 +97,7 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
   }, []);
 
   const push = useContext(SheetBack); // { back } — это подменю «Ещё»
+  const docked = useContext(DockCtx);
   const [leaving, setLeaving] = useState(false);
   const reduceMotion = () => document.documentElement.classList.contains('no-anim') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const close = () => {
@@ -129,6 +134,8 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
+        // встроенная панель закрывается по Escape, только когда фокус в ней (иначе Escape — для текста)
+        if (docked && !sheetRef.current?.contains(document.activeElement)) return;
         e.stopPropagation();
         closeRef.current();
       }
@@ -165,6 +172,30 @@ export default function BottomSheet({ title, subtitle, onClose, onBack, children
     setHeight(target);
   };
 
+  if (docked)
+    return (
+      <div ref={sheetRef} tabIndex={-1} role="region" aria-label={typeof title === 'string' ? title : undefined} className={`dk-dock-sheet ${variant} ${closing ? 'closing' : ''}`}>
+        <header className="sheet-head" role="none">
+          {(onBack || push) && (
+            <button className="icon-btn" onClick={onBack || goBack} aria-label={t('Назад')}>
+              <ChevronLeft size={20} />
+            </button>
+          )}
+          <div className="sheet-titles">
+            <div className="sheet-title">{title}</div>
+            {subtitle && <div className="sheet-sub">{subtitle}</div>}
+          </div>
+          {headerExtra}
+          <button className="icon-btn" onClick={close} aria-label={t('Закрыть панель')} title={t('Закрыть панель')}>
+            <X size={20} />
+          </button>
+        </header>
+        <div className="sheet-body" ref={bodyRef} onAnimationEnd={(e) => e.target === bodyRef.current && bodyRef.current.classList.remove('tab-in-l', 'tab-in-r')}>
+          {children}
+        </div>
+        {footer && <div className="sheet-foot">{footer}</div>}
+      </div>
+    );
   return (
     <div className={`sheet-layer ${closing ? 'closing' : ''} ${push ? 'pushed' : ''} ${leaving ? 'leaving' : ''}`}>
       {!push && <div className="sheet-backdrop" onClick={close} />}

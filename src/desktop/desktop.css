@@ -1,0 +1,282 @@
+/* Компьютерная раскладка (≥ 900 × 560). ВСЁ — только под .dk: мобильная читалка этими правилами не затрагивается
+   (CLAUDE.md). Цвета — из темы человека (--bg, --text, --muted, --line, --accent, --bar…), поэтому все темы
+   приложения, включая сепию и тёмные, работают и здесь. Описание системы — docs/DESIGN_SYSTEM.md. */
+
+.dk {
+  --dk-top-h: 56px;
+  --dk-chrome: var(--bar);
+  --dk-ink: var(--bar-text);
+  --dk-surface: var(--bg);
+  --dk-panel: color-mix(in srgb, var(--text) 3%, var(--bg));
+  --dk-raised: var(--panel);
+  --dk-line: color-mix(in srgb, var(--text) 11%, transparent);
+  --dk-line-strong: color-mix(in srgb, var(--text) 20%, transparent);
+  --dk-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --dk-press: color-mix(in srgb, var(--text) 13%, transparent);
+  --dk-sel: color-mix(in srgb, var(--accent) 13%, transparent);
+  --dk-sel-ink: var(--text);
+  --dk-muted: var(--muted);
+  --dk-focus: color-mix(in srgb, var(--accent) 70%, #3b82f6);
+  --dk-r-xs: 5px;
+  --dk-r-sm: 7px;
+  --dk-r: 10px;
+  --dk-r-pill: 999px;
+  --dk-shadow-pop: 0 1px 2px rgba(0, 0, 0, .06), 0 10px 32px rgba(0, 0, 0, .16);
+  --dk-shadow-drawer: 0 0 0 1px var(--dk-line), 0 18px 48px rgba(0, 0, 0, .22);
+  --dk-ease: cubic-bezier(.2, .8, .2, 1);
+  --dk-fast: 150ms;
+  --dk-mid: 220ms;
+  --dk-ui-fs: 14px;
+  background: var(--dk-surface);
+  padding-left: 0;
+  padding-right: 0;
+}
+:root[data-app-tone="dark"] .dk {
+  --dk-panel: color-mix(in srgb, var(--text) 4%, var(--bg));
+  --dk-shadow-pop: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 36px rgba(0, 0, 0, .55);
+  --dk-sel: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.dk-shell { height: 100%; display: flex; flex-direction: column; font-size: var(--dk-ui-fs); color: var(--text); }
+.dk button { font: inherit; color: inherit; cursor: pointer; }
+.dk button:disabled { cursor: default; }
+.dk :focus-visible { outline: 2px solid var(--dk-focus); outline-offset: 1px; }
+
+/* ── Верхняя панель ─────────────────────────────────────────────── */
+.dk-top {
+  flex: none; height: var(--dk-top-h); display: flex; align-items: center; gap: 4px;
+  padding: 0 8px 0 14px; background: var(--dk-chrome); color: var(--dk-ink);
+  border-bottom: 1px solid var(--dk-line); position: relative; z-index: 30;
+}
+.dk-brand { display: flex; align-items: center; gap: 9px; padding-right: 10px; flex: none; }
+.dk-brand img { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 0 0 1px var(--dk-line); }
+.dk-brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.dk-group { display: flex; align-items: center; gap: 2px; padding: 0 6px; position: relative; flex: none; }
+.dk-group + .dk-group::before, .dk-search + .dk-group::before { content: ""; position: absolute; left: 0; top: 50%; height: 22px; margin-top: -11px; width: 1px; background: var(--dk-line); }
+.dk-spacer + .dk-group::before { display: none; }
+.dk-spacer { flex: 1; min-width: 4px; }
+.dk-group-loc { gap: 4px; }
+
+.dk-icon-btn {
+  position: relative; width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: var(--dk-r-sm); background: none; color: inherit;
+  transition: background-color var(--dk-fast) ease, color var(--dk-fast) ease;
+}
+.dk-icon-btn.sm { width: 30px; height: 30px; border-radius: var(--dk-r-xs); color: var(--dk-muted); }
+.dk-icon-btn:hover:not(:disabled) { background: var(--dk-hover); }
+.dk-icon-btn:active:not(:disabled) { background: var(--dk-press); }
+.dk-icon-btn.on { background: var(--dk-sel); color: var(--dk-sel-ink); }
+.dk-icon-btn.on::after { content: none; }
+.dk-icon-btn:disabled { opacity: .35; }
+.dk-dot { position: absolute; top: 6px; right: 6px; box-shadow: 0 0 0 2px var(--dk-chrome); pointer-events: none; }
+
+/* Пилюли перевода и места */
+.dk-pill {
+  height: 34px; display: inline-flex; align-items: center; gap: 4px; padding: 0 9px 0 11px;
+  border: 1px solid var(--dk-line); border-radius: var(--dk-r-pill); background: none; color: inherit;
+  white-space: nowrap; transition: background-color var(--dk-fast) ease, border-color var(--dk-fast) ease;
+}
+.dk-pill:hover { background: var(--dk-hover); border-color: var(--dk-line-strong); }
+.dk-pill[aria-expanded="true"] { background: var(--dk-sel); }
+.dk-pill svg { color: var(--dk-muted); flex: none; }
+.dk-pill-strong { font-weight: 700; letter-spacing: .01em; }
+.dk-pill-ref { font-weight: 600; max-width: 240px; }
+.dk-pill-ref > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.dk-pill-muted { color: var(--dk-muted); font-weight: 500; margin-left: -3px; }
+
+/* Узкая панель (планшет): без подписи у логотипа и подсказки клавиш — место поиску */
+.dk-narrow .dk-brand-name, .dk-narrow .dk-kbd { display: none; }
+.dk-narrow .dk-brand { padding-right: 4px; }
+.dk-narrow .dk-search { min-width: 200px; }
+
+/* Подсказки к значкам: появляются с задержкой, не перекрывают нажатие */
+.dk [data-tip] { position: relative; }
+.dk [data-tip]::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -2px);
+  z-index: 60; padding: 5px 8px; border-radius: var(--dk-r-xs); background: var(--text); color: var(--bg);
+  font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity var(--dk-fast) ease, transform var(--dk-fast) ease; transition-delay: 0s;
+}
+.dk [data-tip]:hover::after, .dk [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .45s; }
+.dk .dk-group-end [data-tip]::after, .dk-spacer ~ .dk-group:nth-last-child(2) [data-tip]:last-child::after { left: auto; right: 0; transform: translateY(-2px); }
+.dk .dk-group-end [data-tip]:hover::after, .dk-spacer ~ .dk-group:nth-last-child(2) [data-tip]:last-child:hover::after,
+.dk .dk-group-end [data-tip]:focus-visible::after { transform: none; }
+.dk [aria-expanded="true"][data-tip]::after { display: none; }
+
+/* ── Поиск (капсула; список — под ней) ─────────────────────────── */
+.dk-search {
+  position: relative; flex: 0 1 440px; min-width: 220px; height: 38px; margin: 0 6px 0 2px;
+  display: flex; align-items: center; border-radius: var(--dk-r-pill);
+  background: color-mix(in srgb, var(--dk-ink) 6%, var(--dk-chrome)); border: 1px solid transparent;
+  transition: background-color var(--dk-fast) ease, border-color var(--dk-fast) ease, box-shadow var(--dk-fast) ease;
+}
+.dk-search:hover { background: color-mix(in srgb, var(--dk-ink) 9%, var(--dk-chrome)); }
+.dk-search.open, .dk-search:focus-within { background: var(--dk-raised); border-color: var(--dk-line-strong); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.dk-search-ic { position: absolute; left: 13px; color: var(--dk-muted); pointer-events: none; }
+.dk .dk-search input[type="text"] {
+  flex: 1; border-radius: 0; box-shadow: none; min-width: 0; height: 100%; padding: 0 8px 0 38px; border: 0; background: none; color: var(--text);
+  font: inherit; font-size: 14px; outline: none;
+}
+.dk-search input::placeholder { color: var(--dk-muted); }
+.dk-search:focus-within { outline: 2px solid color-mix(in srgb, var(--dk-focus) 55%, transparent); outline-offset: 0; }
+.dk-kbd { margin-right: 8px; padding: 2px 6px; border: 1px solid var(--dk-line); border-radius: var(--dk-r-xs); color: var(--dk-muted); font: 500 11px/1.4 var(--font-ui); white-space: nowrap; }
+.dk-search-x { width: 28px; height: 28px; margin-right: 5px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--dk-muted); }
+.dk-search-x:hover { background: var(--dk-hover); }
+
+.dk-pop {
+  position: absolute; z-index: 50; background: var(--dk-raised); color: var(--text); border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r); box-shadow: var(--dk-shadow-pop); animation: dk-pop var(--dk-fast) var(--dk-ease);
+}
+@keyframes dk-pop { from { opacity: 0; transform: translateY(-4px); } }
+.dk-search-list { top: calc(100% + 6px); left: 0; right: 0; min-width: 380px; max-height: min(70vh, 560px); overflow-y: auto; padding: 6px; }
+.dk-search-group { padding: 8px 10px 4px; color: var(--dk-muted); font-size: 12px; font-weight: 600; }
+.dk-search-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--dk-r-sm); cursor: pointer; }
+.dk-search-item.on { background: var(--dk-hover); }
+.dk-si-ic { flex: none; width: 16px; margin-top: 2px; color: var(--dk-muted); }
+.dk-si-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dk-si-title { font-weight: 600; }
+.dk-si-sub { color: var(--dk-muted); font-family: var(--font-text); font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dk-si-sub mark { background: var(--hl); color: var(--text); border-radius: 2px; padding: 0 1px; }
+.dk-si-meta { flex: none; color: var(--dk-muted); font-size: 12px; margin-top: 2px; }
+.dk-search-note { padding: 10px 12px 12px; color: var(--dk-muted); font-size: 13px; line-height: 1.5; }
+
+/* Меню перевода и ⋮ */
+.dk-pop-wrap { position: relative; }
+.dk-menu { top: calc(100% + 8px); left: 0; min-width: 280px; max-width: 380px; max-height: min(72vh, 620px); overflow-y: auto; padding: 6px; }
+.dk-menu.dk-menu-right { left: auto; right: 0; }
+.dk .dk-menu.menu { position: absolute; }
+.dk-menu-label { padding: 8px 10px 4px; color: var(--dk-muted); font-size: 12px; font-weight: 600; }
+.dk-menu-sep { height: 1px; margin: 5px 6px; background: var(--dk-line); }
+.dk-menu-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--dk-r-sm); background: none; text-align: left; }
+.dk-menu-item:hover, .dk-menu-item:focus-visible { background: var(--dk-hover); outline: none; }
+.dk-mi-check { width: 18px; flex: none; display: grid; place-items: center; color: var(--text); }
+.dk-mi-short { flex: none; min-width: 52px; font-weight: 700; }
+.dk-mi-name { flex: 1; min-width: 0; color: var(--dk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-menu-item .dk-mi-name:only-of-type { color: inherit; }
+.dk .dk-menu .menu-item { padding: 8px 10px; font-size: 14px; border-radius: var(--dk-r-sm); }
+.dk .dk-menu .menu-item:hover { background: var(--dk-hover); }
+
+/* ── Тело: левые панели · текст · правая панель ─────────────────── */
+.dk-body { flex: 1; min-height: 0; display: flex; position: relative; }
+.dk-left { flex: none; display: flex; background: var(--dk-panel); border-right: 1px solid var(--dk-line); animation: dk-slide-l var(--dk-mid) var(--dk-ease); }
+@keyframes dk-slide-l { from { opacity: 0; transform: translateX(-12px); } }
+.dk-panel { display: flex; flex-direction: column; min-height: 0; }
+.dk-books { width: 236px; }
+.dk-chapters { width: 178px; }
+.dk-books + .dk-chapters { border-left: 1px solid var(--dk-line); }
+.dk-panel-head { flex: none; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px; }
+.dk-panel-title { flex: 1; min-width: 0; margin: 0; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 24px; scrollbar-width: thin; scrollbar-color: var(--dk-line-strong) transparent; }
+
+.dk-filter { flex: none; position: relative; margin: 0 10px 8px; display: flex; align-items: center; }
+.dk-filter > svg { position: absolute; left: 9px; color: var(--dk-muted); pointer-events: none; }
+.dk .dk-filter input[type="search"] {
+  width: 100%; height: 32px; padding: 0 28px 0 30px; border: 1px solid var(--dk-line); border-radius: var(--dk-r-sm);
+  background: var(--dk-surface); color: var(--text); font: inherit; font-size: 13px;
+}
+.dk-filter input::-webkit-search-cancel-button { display: none; }
+.dk .dk-filter input[type="search"]:focus { outline: none; border-color: var(--dk-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dk-focus) 18%, transparent); }
+.dk-filter-x { position: absolute; right: 3px; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: var(--dk-r-xs); background: none; color: var(--dk-muted); }
+
+.dk-testament { margin-bottom: 6px; }
+.dk-testament-head {
+  position: sticky; top: 0; z-index: 2; width: 100%; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px;
+  border: 0; border-radius: var(--dk-r-xs); background: var(--dk-panel); font-size: 13px; font-weight: 700; text-align: left;
+}
+.dk-testament-head:hover { background: color-mix(in srgb, var(--text) 6%, var(--dk-panel)); }
+.dk-chev { color: var(--dk-muted); transition: transform var(--dk-fast) ease; }
+.dk-testament-head[aria-expanded="false"] .dk-chev { transform: rotate(-90deg); }
+.dk-count { margin-left: auto; color: var(--dk-muted); font-weight: 500; font-size: 12px; }
+/* Раздел: тонкая полоса цвета раздела слева — те же цвета, что в выборе книги на телефоне */
+.dk-cat { margin: 2px 0 8px 6px; padding-left: 8px; border-left: 2px solid color-mix(in srgb, var(--cat) 70%, transparent); }
+.dk-cat-name { padding: 4px 6px 3px; color: var(--dk-muted); font-size: 11.5px; font-weight: 600; }
+.dk-cat ul { list-style: none; margin: 0; padding: 0; }
+.dk-book {
+  width: 100%; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: var(--dk-r-xs);
+  background: none; text-align: left; font-size: 13.5px;
+}
+.dk-book:hover { background: var(--dk-hover); }
+.dk-book.on { background: var(--dk-sel); font-weight: 650; }
+.dk-book-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-book-n { flex: none; color: var(--dk-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.dk-empty { padding: 12px 8px; color: var(--dk-muted); font-size: 13px; line-height: 1.5; }
+
+.dk-sub { margin: 6px 6px 6px; color: var(--dk-muted); font-size: 12px; font-weight: 600; }
+.dk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 14px; }
+.dk-grid button {
+  height: 32px; padding: 0; border: 0; border-radius: var(--dk-r-xs); background: none; font-size: 13px;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+.dk-grid button:hover { background: var(--dk-hover); }
+.dk-grid button.on { background: var(--text); color: var(--bg); font-weight: 700; }
+.dk-grid-v button { color: var(--dk-muted); }
+.dk-grid-v button.on { background: var(--dk-sel); color: var(--text); }
+
+.dk-center { flex: 1; min-width: 0; display: flex; background: var(--dk-surface); }
+.dk-center > .split { flex: 1; min-width: 0; }
+
+/* Одна панель чтения: её шапка не нужна — перевод, место, история и меню наверху */
+.dk .split:not(.is-split) .toolbar.topbar { display: none; }
+/* Несколько панелей: шапки остаются — у каждой свой перевод; держим их компактными */
+.dk .split.is-split .toolbar.topbar { --bar-h: 46px; box-shadow: 0 1px 0 var(--dk-line); }
+.dk .reader { container-type: inline-size; }
+/* Колонка текста: на широком экране — не шире выбранной меры, поля чуть больше */
+.dk .text-col { padding-left: var(--text-pad-wide, 28px); padding-right: var(--text-pad-wide, 28px); padding-top: 18px; }
+.dk .read-progress { height: 2px; }
+/* Стрелки глав ‹ › — внизу у краёв панели чтения; «Слушать» — по центру между ними (как на телефоне) */
+.dk .chap-nav:hover { background: var(--dk-raised); border-color: var(--dk-line-strong); }
+
+/* Правая панель изучения */
+.dk-right { flex: none; width: var(--dk-right-w, 380px); min-width: 0; position: relative; display: flex; flex-direction: column; background: var(--dk-raised); border-left: 1px solid var(--dk-line); animation: dk-slide-r var(--dk-mid) var(--dk-ease); }
+@keyframes dk-slide-r { from { opacity: 0; transform: translateX(12px); } }
+.dk-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; z-index: 5; cursor: col-resize; touch-action: none; }
+.dk-resize::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background-color var(--dk-fast) ease; }
+.dk-resize:hover::after, .dk-resize:focus-visible::after, .dk-resizing .dk-resize::after { background: var(--dk-focus); }
+.dk-resize:focus-visible { outline: none; }
+:root.dk-resizing, :root.dk-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+.dk-study { flex: none; padding: 8px 10px 0; border-bottom: 1px solid var(--dk-line); }
+.dk-study-ref { padding: 0 4px 8px; font-weight: 700; font-size: 15px; }
+.dk-study-tabs { display: flex; gap: 2px; }
+.dk-tab {
+  flex: 1; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--dk-muted);
+  border-radius: var(--dk-r-sm) var(--dk-r-sm) 0 0; position: relative; transition: color var(--dk-fast) ease, background-color var(--dk-fast) ease;
+}
+.dk-tab:hover { color: var(--text); background: var(--dk-hover); }
+.dk-tab.on { color: var(--text); }
+.dk-tab.on::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text); }
+.dk-study-tabs [data-tip]:first-child::after { left: 0; transform: translateY(-2px); }
+.dk-study-tabs [data-tip]:last-child::after { left: auto; right: 0; transform: translateY(-2px); }
+.dk-study-tabs [data-tip]:first-child:hover::after, .dk-study-tabs [data-tip]:last-child:hover::after { transform: none; }
+
+.dk-dock { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dk-dock-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; background: var(--dk-raised); color: var(--text); font-size: 14.5px; }
+.dk-dock-sheet.closing { opacity: 0; transition: opacity .15s ease; }
+.dk-dock-sheet > .sheet-head { min-height: 52px; padding: 6px 6px 6px 16px; touch-action: auto; }
+.dk-dock-sheet .sheet-title { font-size: 15px; }
+.dk-dock-sheet .sheet-sub { font-size: 12.5px; }
+.dk-dock-sheet > .sheet-body { padding-bottom: 28px; scrollbar-width: thin; scrollbar-color: var(--dk-line-strong) transparent; }
+.dk-dock-sheet .icon-btn { width: 34px; height: 34px; border-radius: var(--dk-r-sm); }
+.dk-dock-sheet .icon-btn:hover { background: var(--dk-hover); }
+
+/* Узкий экран (планшет): левые панели и правая — выдвижные, поверх текста */
+.dk-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(15, 12, 8, .22); animation: fade var(--dk-mid) ease-out; }
+.dk-left.dk-drawer { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: var(--dk-shadow-drawer); }
+.dk-right.dk-drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 15; width: min(420px, 88vw); box-shadow: var(--dk-shadow-drawer); }
+
+/* Окна поверх текста (выбор перевода, места, «Ещё»…) — по центру, как диалог, а не лист снизу */
+.dk .sheet-layer:not(.pushed) > .sheet:not(.page) {
+  top: 50%; bottom: auto; left: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100% - 64px));
+  height: min(calc(var(--vvh, 100dvh) - 96px), 820px); border-radius: 14px; animation: dk-dialog var(--dk-mid) var(--dk-ease);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+.dk .sheet-layer:not(.pushed) > .sheet.wide:not(.page) { width: min(980px, calc(100% - 64px)); }
+.dk .sheet-layer.closing > .sheet:not(.page) { transform: translate(-50%, -48%); opacity: 0; transition: transform .15s ease-in, opacity .15s ease-in; }
+.dk .sheet-layer > .sheet:not(.page) > .sheet-grip { display: none; }
+.dk .sheet-layer > .sheet:not(.page) > .sheet-head { padding-top: 10px; min-height: 56px; touch-action: auto; }
+@keyframes dk-dialog { from { opacity: 0; transform: translate(-50%, -47%) scale(.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dk *, .dk *::before, .dk *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+}
+:root.no-anim .dk *, :root.no-anim .dk *::after { animation: none !important; transition: none !important; }
