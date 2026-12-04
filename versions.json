@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-095307",
+   "date": "2026-12-04T09:53:07.838Z",
+   "version": "0.1.0",
+   "notes": "Player: lyrics like Apple Music (active verse near the top, others 10% smaller, cascade, no blur while scrolling until a verse is tapped, long verses fit); slim sliders that thicken while dragging"
+  },
+  {
    "build": "20261204-091936",
    "date": "2026-12-04T09:19:36.669Z",
    "version": "0.1.0",
@@ -745,5 +751,5 @@
    "notes": "Неканонические книги, откат версий, исправления для iPhone"
   }
  ],
- "latest": "20261204-091936"
+ "latest": "20261204-095307"
 }
