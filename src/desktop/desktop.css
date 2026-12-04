@@ -202,7 +202,7 @@
   background: none; text-align: left; font-size: 13.5px;
 }
 .dk-book:hover { background: var(--dk-hover); }
-.dk-book.on { background: var(--dk-sel); font-weight: 650; }
+.dk-book.on { background: color-mix(in srgb, var(--cat) 24%, transparent); font-weight: 650; }
 .dk-book-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk-empty { padding: 12px 8px; color: var(--dk-muted); font-size: 13px; line-height: 1.5; }
 
