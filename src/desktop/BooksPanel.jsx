@@ -1,6 +1,7 @@
 // Список книг слева: Ветхий и Новый Завет (сворачиваются), внутри — разделы с тонкой полосой своего цвета
 // (те же цвета разделов, что в выборе книги на телефоне). Поиск по названию, стрелки ↑ ↓ между книгами,
 // текущая книга подсвечена и сама прокручивается в видимую часть. Состав книг — из перевода (канон источника).
+// Сверху — выбор перевода (ModuleMenu).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, PanelLeftClose, Search, X } from 'lucide-react';
 import { useApp } from '../App.jsx';
@@ -9,6 +10,7 @@ import { groupByCategory } from '../core/bookCategories.js';
 import { useLivePosition } from '../core/livePosition.js';
 import { usePersistentState } from '../core/storage.js';
 import { t } from '../core/i18n.js';
+import ModuleMenu from './ModuleMenu.jsx';
 
 const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/[\s.]/g, '');
 
@@ -58,6 +60,7 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
 
   return (
     <nav className="dk-panel dk-books" aria-label={t('Книги Библии')}>
+      <ModuleMenu />
       <div className="dk-panel-head">
         <h2 className="dk-panel-title">{t('Книги')}</h2>
         <button className="dk-icon-btn sm" onClick={onClose} aria-label={t('Скрыть список книг')} data-tip={t('Скрыть список книг')}>
@@ -113,9 +116,6 @@ export default function BooksPanel({ pane, go, onClose, keepOpen }) {
                           <li key={b.id}>
                             <button className={`dk-book${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} onClick={() => open(b)} title={`${meta.name} (${meta.short})`}>
                               <span className="dk-book-name">{b.name || meta.name}</span>
-                              <span className="dk-book-n" aria-label={t('Глав: {n}', { n: b.verses.length })}>
-                                {b.verses.length}
-                              </span>
                             </button>
                           </li>
                         );

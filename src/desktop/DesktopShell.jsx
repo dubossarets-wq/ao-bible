@@ -12,6 +12,7 @@ import TopBar from './TopBar.jsx';
 import BooksPanel from './BooksPanel.jsx';
 import ChapterPanel from './ChapterPanel.jsx';
 import ContextPanel from './ContextPanel.jsx';
+import Resizer from './Resizer.jsx';
 import './desktop.css';
 
 // Окна, которые на компьютере открываются в правой панели (остальные — как прежде, окном поверх)
@@ -19,6 +20,10 @@ export const DOCK_KINDS = new Set(['guide', 'commentary', 'xrefs', 'compare', 'i
 
 export const RIGHT_MIN = 320;
 export const RIGHT_MAX = 560;
+export const RIGHT_DEF = 380;
+// Ширины левых панелей: от и до, по умолчанию (края тянутся мышью)
+const BOOKS_W = { min: 180, max: 420, def: 236 };
+const CHAPTERS_W = { min: 132, max: 360, def: 178 };
 const OVERLAY_BELOW = 1180; // уже — боковые панели выдвигаются поверх текста, а не сдвигают его
 
 function useWidth() {
@@ -44,8 +49,10 @@ export default function DesktopShell() {
   const { dock, setDock, navigate, panes } = app;
   const width = useWidth();
   const overlay = width < OVERLAY_BELOW;
-  // Что открыто: список книг, главы и стихи, ширина правой панели — запоминается
-  const [layout, setLayout] = usePersistentState('desk.layout', { books: true, chapters: true, right: 380 });
+  // Что открыто и какой ширины: список книг, главы, правая панель — запоминается
+  const [layout, setLayout] = usePersistentState('desk.layout', { books: true, chapters: true, right: RIGHT_DEF });
+  const booksW = layout.booksW || BOOKS_W.def;
+  const chaptersW = layout.chaptersW || CHAPTERS_W.def;
   // На узком экране левые панели — выдвижные: по умолчанию закрыты, открываются кнопкой
   const [drawer, setDrawer] = useState(false);
   const leftOpen = overlay ? drawer : layout.books;
@@ -53,6 +60,8 @@ export default function DesktopShell() {
   const toggleLeft = useCallback(() => (overlay ? setDrawer((v) => !v) : setLayout((l) => ({ ...l, books: !l.books }))), [overlay]);
   const toggleChapters = useCallback(() => setLayout((l) => ({ ...l, chapters: !l.chapters })), []);
   const setRight = useCallback((w) => setLayout((l) => ({ ...l, right: Math.round(Math.max(RIGHT_MIN, Math.min(RIGHT_MAX, w))) })), []);
+  const setBooksW = useCallback((w) => setLayout((l) => ({ ...l, booksW: w })), []);
+  const setChaptersW = useCallback((w) => setLayout((l) => ({ ...l, chaptersW: w })), []);
   useEffect(() => setDrawer(false), [overlay]);
 
   // Клавиши: ← → — соседняя глава (когда фокус не в поле ввода и не открыто окно)
@@ -81,14 +90,24 @@ export default function DesktopShell() {
   };
 
   return (
-    <div ref={rootRef} className={`dk-shell${overlay ? ' dk-narrow' : ''}`} style={{ '--dk-right-w': `${layout.right}px` }}>
+    <div ref={rootRef} className={`dk-shell${overlay ? ' dk-narrow' : ''}`} style={{ '--dk-right-w': `${layout.right}px`, '--dk-books-w': `${booksW}px`, '--dk-chapters-w': `${chaptersW}px` }}>
       <TopBar leftOpen={leftOpen} toggleLeft={toggleLeft} chaptersOpen={chaptersOpen} toggleChapters={toggleChapters} overlay={overlay} />
       <div className="dk-body">
         {overlay && drawer && <div className="dk-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
         {(leftOpen || chaptersOpen) && pane && pane.kind !== 'map' && (
           <div className={`dk-left${overlay ? ' dk-drawer' : ''}`}>
-            {leftOpen && <BooksPanel pane={pane} go={go} onClose={toggleLeft} keepOpen={overlay} />}
-            {chaptersOpen && <ChapterPanel pane={pane} go={go} onClose={overlay ? () => setDrawer(false) : toggleChapters} />}
+            {leftOpen && (
+              <div className="dk-col dk-col-books">
+                <BooksPanel pane={pane} go={go} onClose={toggleLeft} keepOpen={overlay} />
+                <Resizer label={t('Ширина списка книг')} value={booksW} {...BOOKS_W} onChange={setBooksW} />
+              </div>
+            )}
+            {chaptersOpen && (
+              <div className="dk-col dk-col-chapters">
+                <ChapterPanel pane={pane} go={go} onClose={overlay ? () => setDrawer(false) : toggleChapters} />
+                <Resizer label={t('Ширина панели глав')} value={chaptersW} {...CHAPTERS_W} onChange={setChaptersW} />
+              </div>
+            )}
           </div>
         )}
         <main className="dk-center" aria-label={t('Текст Библии')}>

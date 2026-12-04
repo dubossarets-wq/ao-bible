@@ -1510,5 +1510,8 @@
  "Текст Библии": "Texto bíblico",
  "Что показать о стихе": "Qué mostrar del versículo",
  "Ширина панели изучения": "Ancho del panel de estudio",
- "с фильтрами": "con filtros"
+ "с фильтрами": "con filtros",
+ "Скрыть главы": "Ocultar capítulos",
+ "Ширина списка книг": "Ancho de la lista de libros",
+ "Ширина панели глав": "Ancho del panel de capítulos"
 }

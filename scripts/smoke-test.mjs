@@ -49,11 +49,11 @@ const SEARCH = '.tabbar .tab-search, .pane-slot.first .tb-search';
 // Компьютер (≥ 900 × 560, src/desktop): у одной панели чтения шапки нет — место, перевод, «назад», поиск и меню ⋮
 // в верхней панели .dk-top; окна изучения (словарь, заметка, закладки, оформление) — в правой панели.
 // Текст места читаем из шапки панели (.tb-ref): она скрыта, но обновляется так же.
-const REF_BTN = '.pane-slot.first .tb-ref:visible, .dk-pill-ref';
+const REF_BTN = '.pane-slot.first .tb-ref:visible, .dk-chapters .dk-place-btn';
 const BACK_BTN = '.pane-slot.first [aria-label="Назад по истории"]:visible, .dk-top [aria-label="Назад"]';
 async function openModules(page) {
   if (await page.locator('.pane-slot.first .tb-module').isVisible()) return page.click('.pane-slot.first .tb-module');
-  await page.click('.dk-pill-module');
+  await page.click('.dk-module-btn');
   await page.click('.dk-menu-item:has-text("Все переводы")');
 }
 // Полный поиск: на телефоне — вкладка; на компьютере — «Все результаты» выпадающего списка поиска наверху
@@ -114,7 +114,7 @@ async function run(label, viewport, isMobile) {
   // компьютер: без вкладок внизу; наверху — поиск, перевод, место и ⋮; слева — книги и главы; шапка панели скрыта
   else {
     const dk = await page.evaluate(() => ({
-      top: !!document.querySelector('.dk-top .dk-search input') && !!document.querySelector('.dk-top .dk-pill-module') && !!document.querySelector('.dk-top .dk-pill-ref') && !!document.querySelector('.dk-top .dk-group-end .dk-icon-btn'),
+      top: !!document.querySelector('.dk-top .dk-search input') && !document.querySelector('.dk-top .dk-pill') && !!document.querySelector('.dk-books .dk-module-btn') && !!document.querySelector('.dk-chapters .dk-place-btn') && !document.querySelector('.dk-grid-v') && !document.querySelector('.dk-book-n') && document.querySelectorAll('.dk-resize').length >= 2 && !!document.querySelector('.dk-top .dk-group-end .dk-icon-btn'),
       books: document.querySelectorAll('.dk-books .dk-book').length,
       activeBook: document.querySelector('.dk-books .dk-book.on .dk-book-name')?.textContent,
       chapters: document.querySelectorAll('.dk-chapters .dk-grid-ch button').length,

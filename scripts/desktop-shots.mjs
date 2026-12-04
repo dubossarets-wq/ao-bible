@@ -84,7 +84,7 @@ for (const w of widths) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   // Поиск: ссылка и слово
   await step('search-ref', async () => {
-    await page.keyboard.press('Control+k');
+    await page.keyboard.press('Escape');
     await page.keyboard.type('Ин 3:16');
     await page.waitForSelector('.dk-search-item');
     await shot('2-search-ref');
@@ -93,7 +93,7 @@ for (const w of widths) {
     await shot('3-john316');
   });
   await step('search-word', async () => {
-    await page.keyboard.press('Control+k');
+    await page.keyboard.press('Escape');
     await page.keyboard.type('не бойся');
     await page.waitForSelector('.dk-search-item mark', { timeout: 20000 });
     await shot('4-search-word');
@@ -126,9 +126,30 @@ for (const w of widths) {
     await page.click('.dk-top [aria-label="Оформление текста"]');
   });
   await step('translation', async () => {
-    await page.click('.dk-pill-module');
+    const drawer = !(await page.locator('.dk-module-btn').isVisible());
+    if (drawer) await page.click('.dk-top [aria-label="Книги и главы"]');
+    await page.click('.dk-module-btn');
     await shot('9-translation-menu');
     await page.keyboard.press('Escape');
+    if (drawer) await page.click('.dk-scrim', { position: { x: w - 40, y: 300 } });
+  });
+  // Ширина панелей мышью: книги шире на 80, главы на 60, правая — на 100
+  await step('resize', async () => {
+    if (!(await page.locator('.dk-col-books .dk-resize').isVisible())) return;
+    const drag = async (sel, dx) => {
+      const b = await page.locator(sel).boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + 300);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2 + dx, b.y + 300, { steps: 8 });
+      await page.mouse.up();
+    };
+    await drag('.dk-col-books .dk-resize', 80);
+    await drag('.dk-col-chapters .dk-resize', 60);
+    if (await page.locator('.dk-right .dk-resize').count()) await drag('.dk-right .dk-resize', -100);
+    const ws = await page.evaluate(() => ['.dk-books', '.dk-chapters', '.dk-right'].map((s) => Math.round(document.querySelector(s)?.getBoundingClientRect().width || 0)));
+    console.log(`${w}: ширины после перетаскивания ${ws.join(' / ')}`);
+    await shot('12-resized');
+    for (const s of ['.dk-col-books .dk-resize', '.dk-col-chapters .dk-resize', '.dk-right .dk-resize']) if (await page.locator(s).count()) await page.dblclick(s);
   });
   await step('drawer', async () => {
     const drawerBtn = page.locator('.dk-top [aria-label="Книги и главы"]');

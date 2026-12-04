@@ -1504,5 +1504,8 @@
  "Текст Библии": "Bible text",
  "Что показать о стихе": "What to show about the verse",
  "Ширина панели изучения": "Study panel width",
- "с фильтрами": "with filters"
+ "с фильтрами": "with filters",
+ "Скрыть главы": "Hide chapters",
+ "Ширина списка книг": "Book list width",
+ "Ширина панели глав": "Chapter panel width"
 }

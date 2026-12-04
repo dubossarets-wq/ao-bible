@@ -1,4 +1,4 @@
-// Поиск в верхней панели (Ctrl+K, ⌘K или «/»). Понимает ссылки («Ин 3:16», «Пс 22», «John 3:16») — первым
+// Поиск в верхней панели (Esc или «/», когда закрывать нечего). Понимает ссылки («Ин 3:16», «Пс 22», «John 3:16») — первым
 // пунктом переход к месту с текстом стиха; названия книг; слова и фразы — первые совпадения в тексте
 // (с подсветкой найденного) и «Все результаты» — полный поиск с фильтрами в правой панели.
 // Пока строка пустая — недавние запросы и недавно открытые места. Обычный поиск, без ИИ.
@@ -13,8 +13,9 @@ import { usePersistentState } from '../core/storage.js';
 import { t } from '../core/i18n.js';
 
 const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/[\s.]/g, '');
-const IS_MAC = typeof navigator !== 'undefined' && /Mac|iP(hone|ad)/.test(navigator.platform || '');
-export const SEARCH_KBD = IS_MAC ? '⌘K' : 'Ctrl K';
+export const SEARCH_KBD = 'Esc';
+// Что Esc закрывает раньше поиска: окна, меню, выделение стихов, правая панель с фокусом внутри
+const ESC_BUSY = '.sheet-layer, .dk-pop, .menu, .selection-bar, .dk-palette, .dk-scrim';
 
 // Найденное выделяем <mark>
 function Marked({ text, re }) {
@@ -56,17 +57,19 @@ export default function SearchBox() {
   const boxRef = useRef(null);
   const listId = useId();
 
-  // Ctrl+K / ⌘K / «/» — в поиск
+  // Esc (и «/») — в поиск, если Esc нечего закрыть: окно, меню, выделение, поле ввода
   useEffect(() => {
     const onKey = (e) => {
-      const k = e.key.toLowerCase();
-      const typing = e.target.closest?.('input, textarea, [contenteditable="true"]');
-      if (((e.ctrlKey || e.metaKey) && (k === 'k' || k === 'л')) || (k === '/' && !typing)) {
-        e.preventDefault();
-        inputRef.current?.focus();
-        inputRef.current?.select();
-        setOpen(true);
-      }
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k !== 'Escape' && k !== '/') return;
+      const el = document.activeElement;
+      if (el?.closest?.('input, textarea, select, [contenteditable="true"], .dk-dock-sheet, .dk-pop, [role="dialog"]') || el?.isContentEditable) return;
+      if (document.querySelector(ESC_BUSY)) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+      setOpen(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
