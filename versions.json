@@ -1,6 +1,12 @@
 {
  "versions": [
   {
+   "build": "20261204-144902",
+   "date": "2026-12-04T14:49:02.322Z",
+   "version": "0.1.0",
+   "notes": "Компьютер: кнопка скрытия глав видна всегда; панель глав не уже 128 px"
+  },
+  {
    "build": "20261204-144743",
    "date": "2026-12-04T14:47:43.111Z",
    "version": "0.1.0",
@@ -173,13 +179,7 @@
    "date": "2026-12-04T08:24:46.221Z",
    "version": "0.1.0",
    "notes": "Vinokurov interlinear as on bible.by: his own Greek text (Rahlfs, UBS3) and word order; multi-word translations no longer cut; words without a Strong number kept"
-  },
-  {
-   "build": "20261203-224820",
-   "date": "2026-12-03T22:48:20.560Z",
-   "version": "0.1.0",
-   "notes": "Old Testament interlinear: the Synodal option (under the Hebrew words) is always offered, in the same order as the New Testament"
   }
  ],
- "latest": "20261204-144743"
+ "latest": "20261204-144902"
 }
