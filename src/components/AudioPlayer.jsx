@@ -6,10 +6,14 @@
 // Ниже — перемотка с временем, ⏮ ▶/⏸ ⏭, громкость, скорость, таймер сна, скачивание книги, закрытие.
 // Закрывается свайпом вниз за ручку или шапку, стрелкой вниз и клавишей Escape.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, X, Loader2, ChevronDown, Volume1, Volume2, Moon } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, X, Loader2, ChevronDown, ChevronsUpDown, Volume1, Volume2, Moon, AlignLeft, Check } from 'lucide-react';
 import { pauseAudio, resumeAudio, stopAudio, stepVerse, setRate, setSleep, playVerse, seekChapter, useAudioTime, canSetVolume } from '../core/audio.js';
-import { getBook, getModule } from '../core/modules.js';
-import { plainText } from '../core/verseMarkup.js';
+import { getBook, getModule, loadOnlineChapter } from '../core/modules.js';
+import { isOnline } from '../core/apibible.js';
+import { plainText, verseHtml } from '../core/verseMarkup.js';
+import { useApp } from '../App.jsx';
+import { langName } from './ModuleLibrary.jsx';
+import LangChips from './LangChips.jsx';
 import { bookMeta } from '../core/books.js';
 import { DownloadButton, DownloadNote, RATES } from './AudioBar.jsx';
 import { t } from '../core/i18n.js';
@@ -97,6 +101,57 @@ function SleepPicker({ initial, active, onPick, onClose }) {
     </div>
   );
 }
+// Перевод текста в проигрывателе: все переводы, где есть звучащая книга (и подстрочники, и читаемые по сети),
+// по языкам; сверху — плашки языков, чтобы оставить один
+function TextPicker({ list, current, onPick, onClose }) {
+  const [lang, setLang] = useState(null);
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && (e.stopPropagation(), onClose());
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+  const langs = [...new Set(list.map((m) => m.language || 'ru'))];
+  return (
+    <div className="sp-layer" onClick={onClose}>
+      <div className="sp tp" role="dialog" aria-label={t('Перевод текста')} onClick={(e) => e.stopPropagation()}>
+        <div className="tp-title">{t('Перевод текста')}</div>
+        {langs.length > 1 && <LangChips className="chips tp-langs" codes={langs} value={lang} onChange={setLang} allLabel={t('Все')} />}
+        <div className="tp-list">
+          {langs
+            .filter((l) => lang == null || l === lang)
+            .map((l) => (
+              <section key={l}>
+                <h4>{langName(l)}</h4>
+                {list
+                  .filter((m) => (m.language || 'ru') === l)
+                  .map((m) => (
+                    <button key={m.id} className={`tp-row ${m.id === current ? 'on' : ''}`} onClick={() => onPick(m.id)} aria-current={m.id === current ? 'true' : undefined}>
+                      <span className="tp-name">
+                        <b>{m.name}</b>
+                        {(m.features?.interlinear || isOnline(m)) && <span className="tp-badge">{m.features?.interlinear ? t('Подстрочник') : t('По сети')}</span>}
+                        {m.title && m.title !== m.name && <small>{m.title}</small>}
+                      </span>
+                      {m.id === current && <Check size={20} aria-hidden="true" />}
+                    </button>
+                  ))}
+              </section>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// выбранный в проигрывателе перевод текста (помнится между запусками); нет в нём книги — текст самой записи
+const TEXT_KEY = 'aob-ap-text';
+const readPick = () => {
+  try {
+    return localStorage.getItem(TEXT_KEY);
+  } catch {
+    return null;
+  }
+};
+
 // Звучащий стих стоит на этой высоте от верха текста — над ним виден хвост прошлого (как слова песни в Apple Music)
 const TOP_GAP = 62;
 const VERSE_PAD = 10; // поле .ap-verse сверху
@@ -107,7 +162,13 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
   const ref = a.ref;
   const [closing, setClosing] = useState(false);
   const [dragY, setDragY] = useState(null);
-  const [chap, setChap] = useState(null); // { key, verses: [[номер, текст]] }
+  const [chap, setChap] = useState(null); // { key, verses: [[номер, текст, исходный текст]], il }
+  const { bibles } = useApp();
+  const [textPick, setTextPick] = useState(readPick);
+  const [textOpen, setTextOpen] = useState(false);
+  const hasBook = (m) => !!m && (!ref || !m.books || m.books.some((b) => b.id === ref.book));
+  const textMod = (bibles || []).find((m) => m.id === textPick);
+  const textId = hasBook(textMod) ? textPick : a.moduleId;
   const [names, setNames] = useState({ bible: '', rec: '' });
   const [manual, setManual] = useState(false); // человек листает текст сам
   const [seek, setSeek] = useState(null); // положение ползунка, пока его тянут
@@ -174,27 +235,40 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
     };
   }, [close]);
 
-  // Текст главы — из того перевода, к которому привязана запись (как в окне чтения)
-  const key = ref ? `${a.moduleId}|${ref.book}.${ref.chapter}` : '';
+  // Текст главы — из выбранного в проигрывателе перевода (по умолчанию — того, к которому привязана запись)
+  const key = ref ? `${textId}|${ref.book}.${ref.chapter}` : '';
   useEffect(() => {
     if (!ref) return;
     let off = false;
-    getBook(a.moduleId, ref.book).then((book) => {
+    (async () => {
+      const m = await getModule(textId);
+      let book = await getBook(textId, ref.book).catch(() => null);
+      // перевод по сети (API.Bible): главы ещё нет — загружаем
+      if (isOnline(m) && !book?.chapters?.[ref.chapter - 1]?.length) book = await loadOnlineChapter(m, ref.book, ref.chapter).catch(() => null);
       if (off) return;
       const ch = book?.chapters?.[ref.chapter - 1] || [];
-      setChap({ key, verses: ch.map((x, i) => (x ? [i + 1, plainText(String(x))] : null)).filter(Boolean) });
-    });
+      setChap({ key, il: !!m?.features?.interlinear, verses: ch.map((x, i) => (x ? [i + 1, plainText(String(x)), String(x)] : null)).filter(Boolean) });
+    })();
     return () => (off = true);
   }, [key]);
   useEffect(() => {
     let off = false;
-    Promise.all([getModule(a.moduleId), getModule(a.source)]).then(([bible, rec]) => {
+    Promise.all([getModule(textId), getModule(a.source)]).then(([bible, rec]) => {
       if (!off) setNames({ bible: bible?.name || '', rec: rec?.title || rec?.name || '' });
     });
     return () => (off = true);
-  }, [a.moduleId, a.source]);
+  }, [textId, a.source]);
+  const choosePick = (id) => {
+    setTextOpen(false);
+    setTextPick(id);
+    placed.current = false;
+    try {
+      localStorage.setItem(TEXT_KEY, id);
+    } catch {}
+  };
 
   const verses = chap?.key === key ? chap.verses : [];
+  const il = chap?.key === key && chap.il;
   const active = ref ? verses.findIndex(([n]) => n === ref.verse) : -1;
 
   // Отступ снизу — чтобы и последний стих мог встать к верху; длинный стих набирается мельче, чтобы весь поместился
@@ -207,8 +281,10 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
     for (const el of box.querySelectorAll('.ap-verse')) {
       el.style.fontSize = '';
       let fs = parseFloat(getComputedStyle(el).fontSize);
-      while (el.offsetHeight - 2 * VERSE_PAD > avail && fs > 15) {
-        fs -= 2;
+      // подстрочник (два ряда в столбике) — мельче и тоньше шаг
+      const il = el.classList.contains('il');
+      while (el.offsetHeight - 2 * VERSE_PAD > avail && fs > (il ? 11 : 15)) {
+        fs -= il ? 1 : 2;
         el.style.fontSize = `${fs}px`;
       }
     }
@@ -380,14 +456,15 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
           onWheel={() => ((wheelAt.current = Date.now()), onUserScroll())}
           onKeyDown={onListKey}
         >
-          {verses.map(([n, text], i) => {
+          {verses.map(([n, text, raw], i) => {
             const d = active < 0 ? 4 : Math.min(4, Math.abs(i - active));
             return (
-              <button key={n} className={`ap-verse ${d === 0 ? 'on' : ''}`} data-d={d} tabIndex={d === 0 || (active < 0 && i === 0) ? 0 : -1} onClick={() => pick(n)} aria-current={d === 0 ? 'true' : undefined}>
+              <button key={n} className={`ap-verse ${d === 0 ? 'on' : ''} ${il ? 'il' : ''}`} data-d={d} tabIndex={d === 0 || (active < 0 && i === 0) ? 0 : -1} onClick={() => pick(n)} aria-current={d === 0 ? 'true' : undefined}>
                 <span className="ap-vn" aria-hidden="true">
                   {n}
                 </span>
-                {text}
+                {/* подстрочник — столбиками «значение / оригинал», как в окне чтения (без номеров Стронга) */}
+                {il ? <span className="vt" dangerouslySetInnerHTML={{ __html: verseHtml(raw, { interlinear: true }) }} /> : text}
               </button>
             );
           })}
@@ -396,6 +473,12 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
         <div className="ap-controls">
           {a.error && <div className="ap-error">{a.error}</div>}
           <DownloadNote note={note} setNote={setNote} />
+          {/* перевод текста: все переводы книги, в том числе подстрочники, с выбором языка */}
+          <button className="ap-chip ap-text" onClick={() => setTextOpen(true)} aria-haspopup="dialog" aria-label={`${t('Перевод текста')}: ${names.bible}`}>
+            <AlignLeft size={16} aria-hidden="true" />
+            <span>{names.bible}</span>
+            <ChevronsUpDown size={14} aria-hidden="true" />
+          </button>
           <div className={`ap-seek ${held === 'seek' ? 'held' : ''}`}>
             <input
               onPointerDown={() => setHeld('seek')}
@@ -465,6 +548,7 @@ export default function AudioPlayer({ a, onClosed, dl, note, setNote, vol, setVo
             </button>
           </div>
         </div>
+        {textOpen && <TextPicker list={(bibles || []).filter(hasBook)} current={textId} onPick={choosePick} onClose={() => setTextOpen(false)} />}
         {sleepOpen && (
           <SleepPicker
             initial={a.sleep?.minutes || 15}
