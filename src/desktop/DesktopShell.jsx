@@ -83,6 +83,32 @@ export default function DesktopShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Проигрыватель (AudioBar, position: fixed) — по центру области текста, а не всего окна:
+  // отдаём ему отступы области чтения слева и справа
+  const centerRef = useRef(null);
+  useEffect(() => {
+    const el = centerRef.current;
+    const root = document.documentElement;
+    if (!el) return;
+    const put = () => {
+      const r = el.getBoundingClientRect();
+      root.style.setProperty('--dk-center-l', `${Math.round(r.left)}px`);
+      root.style.setProperty('--dk-center-r', `${Math.round(window.innerWidth - r.right)}px`);
+    };
+    put();
+    const ro = new ResizeObserver(put);
+    ro.observe(el);
+    window.addEventListener('resize', put);
+    root.classList.add('dk-desk');
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', put);
+      root.classList.remove('dk-desk');
+      root.style.removeProperty('--dk-center-l');
+      root.style.removeProperty('--dk-center-r');
+    };
+  }, []);
+
   const pane = panes[0];
   const go = (ref, opts) => {
     navigate(0, ref, opts);
@@ -110,7 +136,7 @@ export default function DesktopShell() {
             )}
           </div>
         )}
-        <main className="dk-center" aria-label={t('Текст Библии')}>
+        <main ref={centerRef} className="dk-center" aria-label={t('Текст Библии')}>
           <SplitScreenReader />
         </main>
         {dock && <ContextPanel dock={dock} setDock={setDock} width={layout.right} setWidth={setRight} overlay={overlay} />}

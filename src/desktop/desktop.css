@@ -229,6 +229,9 @@
 /* Стрелки глав ‹ › — внизу у краёв панели чтения; «Слушать» — по центру между ними (как на телефоне) */
 .dk .chap-nav:hover { background: var(--dk-raised); border-color: var(--dk-line-strong); }
 
+/* Проигрыватель — по центру области текста (отступы её краёв считает DesktopShell) */
+:root.dk-desk .audio-bar { left: calc(var(--dk-center-l, 0px) + 16px); right: calc(var(--dk-center-r, 0px) + 16px); }
+
 /* Правая панель изучения; края панелей (Resizer.jsx) — общие для всех трёх */
 .dk-right { flex: none; width: var(--dk-right-w, 380px); min-width: 0; position: relative; display: flex; flex-direction: column; background: var(--dk-panel); --panel: var(--dk-panel); border-left: 1px solid var(--dk-line); animation: dk-slide-r var(--dk-mid) var(--dk-ease); }
 @keyframes dk-slide-r { from { opacity: 0; transform: translateX(12px); } }
