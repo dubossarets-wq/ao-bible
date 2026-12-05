@@ -1,4 +1,4 @@
-const CACHE = 'aob-shell-20261205-211941';
+const CACHE = 'aob-shell-20261205-212202';
 const PREFIX = 'aob-shell-';
 const ILLUS = 'aob-illus';
 const ILLUS_MAX = 120;
