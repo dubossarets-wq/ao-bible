@@ -1,1 +1,1 @@
-{"id":"ner","ru":"Нир","en":"Ner","src":[],"parts":[{"ru":null,"en":null,"items":[{"ru":"Father of Abner","r":["1Sam.14.50"]},{"ru":"Отец Киса","en":"Father of Kish","r":["1Chr.8.33","1Chr.9.39"]}]}]}
+{"id":"ner","ru":"Нир","en":"Ner","src":[],"parts":[{"ru":null,"en":null,"items":[{"ru":"Отец Авенира","en":"Father of Abner","r":["1Sam.14.50"]},{"ru":"Отец Киса","en":"Father of Kish","r":["1Chr.8.33","1Chr.9.39"]}]}]}
