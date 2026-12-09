@@ -9,7 +9,7 @@
    "title": "Синодальный перевод — основной (с номерами Стронга)",
    "description": "Русский синодальный перевод (1876) с номерами Стронга, морфологическими кодами, заголовками разделов и курсивом добавленных слов.",
    "language": "ru",
-   "version": "1.0",
+   "version": "1.1",
    "author": "Святейший Синод (перевод, 1876); разметка — В. Столярский",
    "source": "https://github.com/swmail/RST (SWORD-модуль RSThcs, подготовил В. Столярский на основе «Библии» ИББ, BibleQuote и Slavic Bible for Windows)",
    "license": "Public Domain",
@@ -22,8 +22,8 @@
    "versification": "synodal",
    "url": "rst-plus.json",
    "urlGz": "rst-plus.json.gz",
-   "size": 9961545,
-   "sizeGz": 2375965,
+   "size": 9961504,
+   "sizeGz": 2375953,
    "scope": [
     "ot",
     "nt"
@@ -37,7 +37,7 @@
    "title": "Синодальный перевод без номеров Стронга — лёгкий, для слабых устройств",
    "description": "Тот же синодальный текст без разметки Стронга. Загружается быстрее, подходит для слабых устройств и второй панели.",
    "language": "ru",
-   "version": "1.0",
+   "version": "1.1",
    "author": "Святейший Синод (перевод, 1876)",
    "source": "https://github.com/swmail/RST (SWORD-модуль RSThcs, подготовил В. Столярский на основе «Библии» ИББ, BibleQuote и Slavic Bible for Windows)",
    "license": "Public Domain",
@@ -48,8 +48,8 @@
    "versification": "synodal",
    "url": "rst.json",
    "urlGz": "rst.json.gz",
-   "size": 6435258,
-   "sizeGz": 1531035,
+   "size": 6435217,
+   "sizeGz": 1530980,
    "scope": [
     "ot",
     "nt"
