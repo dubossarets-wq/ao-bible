@@ -1,4 +1,4 @@
-const CACHE = 'aob-shell-20261214-174347';
+const CACHE = 'aob-shell-20261214-174940';
 const PREFIX = 'aob-shell-';
 const ILLUS = 'aob-illus';
 const ILLUS_MAX = 120;
@@ -12,8 +12,14 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && (k.startsWith(PREFIX) || /^aob-\d{8}-\d{6}$/.test(k))).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
+  let request = e.request;
+  let url = new URL(request.url);
+  if (request.method !== 'GET') return;
+  // Адрес главы (/перевод/john/3) — та же страница приложения, что и корень
+  if (request.mode === 'navigate' && url.origin === location.origin && /^\/[^/]+\/[0-9a-z]+\/\d+(\/\d+)?\/?$/i.test(url.pathname) && !/^\/(bible|about|download|versions)\//.test(url.pathname)) {
+    request = new Request(self.registration.scope);
+    url = new URL(request.url);
+  }
   // Каталог и страница: сначала сеть (чтобы видеть обновления), при офлайне — кэш
   // version.json — всегда из сети (по нему приложение узнаёт об обновлении)
   if (url.pathname.endsWith('version.json')) return;
@@ -22,8 +28,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === location.origin && (url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('catalog.json') || url.pathname.endsWith('catalog-more.json') || url.pathname.endsWith('manifest.webmanifest'))) {
     // Сеть не ответила за 2,5 с (слабая связь, «сеть есть, а ответа нет») — показываем сохранённое, а свежее докачается
     // в кэш к следующему запуску. Переход «Обновить приложение» (?v=…) ждёт сеть: там нужна именно новая версия.
-    const net = fetch(e.request, { cache: 'no-store' }).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; });
-    const cached = () => caches.match(e.request, { ignoreSearch: true });
+    const net = fetch(request, { cache: 'no-store' }).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); return r; });
+    const cached = () => caches.match(request, { ignoreSearch: true });
     if (url.searchParams.has('v')) return void e.respondWith(net.catch(cached));
     e.waitUntil(net.catch(() => {}));
     e.respondWith(new Promise((resolve) => {
