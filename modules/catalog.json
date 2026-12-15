@@ -3174,6 +3174,114 @@
     "dc"
    ],
    "added": "2026-10-19"
+  },
+  {
+   "id": "vulgata",
+   "type": "bible",
+   "name": "Vulgata",
+   "title": "Biblia Sacra Vulgatae Editionis (Климентина)",
+   "description": "Латинская Вульгата в Климентинском издании (1592/1598) со второканоническими книгами; греческие дополнения к Есфири не включены. Нумерация стихов приведена к синодальной.",
+   "language": "la",
+   "version": "eBible.org latVUC (2014-08-23)",
+   "author": "Бл. Иероним; Климентинское издание",
+   "source": "https://ebible.org/find/details.php?id=latVUC (лицензия: https://ebible.org/latVUC/copr.htm)",
+   "license": "Public Domain",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "vulgata.json",
+   "urlGz": "vulgata.json.gz",
+   "size": 4066418,
+   "sizeGz": 1368316,
+   "scope": [
+    "ot",
+    "nt",
+    "dc"
+   ],
+   "added": "2026-10-20"
+  },
+  {
+   "id": "vulg-clementina",
+   "type": "bible",
+   "name": "Vulgata Clementina",
+   "title": "Biblia sacra iuxta Vulgatam Clementinam (Колунга — Туррадо, 1946)",
+   "description": "Латинская Вульгата, Климентинское издание в разбивке на разделы А. Колунги и Л. Туррадо (Мадрид, 1946) по тексту проекта Clementine Vulgate Project (М. Твидейл): заголовки, абзацы, стихотворные строки, введения. Нумерация стихов приведена к синодальной.",
+   "language": "la",
+   "version": "CrossWire VulgClementine 2.0.1",
+   "author": "Бл. Иероним; Климентинское издание; А. Колунга, Л. Туррадо; Clementine Vulgate Project",
+   "source": "CrossWire Bible Society, модуль VulgClementine (https://crosswire.org/sword/modules/) (DistributionLicense в conf-файле модуля)",
+   "license": "Public Domain",
+   "features": {
+    "strongs": false,
+    "headings": true
+   },
+   "versification": "synodal",
+   "url": "vulg-clementina.json",
+   "urlGz": "vulg-clementina.json.gz",
+   "size": 4056135,
+   "sizeGz": 1363832,
+   "scope": [
+    "ot",
+    "nt",
+    "dc"
+   ],
+   "added": "2026-12-15"
+  },
+  {
+   "id": "vulg-sistina",
+   "type": "bible",
+   "name": "Vulgata Sistina",
+   "title": "Biblia Sacra Vulgatae Editionis Sixti Quinti (Сикстинская Вульгата, 1590)",
+   "description": "Сикстинская Вульгата — первое официальное издание Вульгаты после Тридентского собора (1590, папа Сикст V); предшественница Климентинской. Электронный текст — Паскуале Амикарелли. Нумерация стихов приведена к синодальной.",
+   "language": "la",
+   "version": "CrossWire VulgSistine 1.0.2",
+   "author": "Бл. Иероним; издание Сикста V (1590)",
+   "source": "CrossWire Bible Society, модуль VulgSistine (https://crosswire.org/sword/modules/) (DistributionLicense в conf-файле модуля)",
+   "license": "Public Domain",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "vulg-sistina.json",
+   "urlGz": "vulg-sistina.json.gz",
+   "size": 4061184,
+   "sizeGz": 1360291,
+   "scope": [
+    "ot",
+    "nt",
+    "dc"
+   ],
+   "added": "2026-12-15"
+  },
+  {
+   "id": "vulg-hetzenauer",
+   "type": "bible",
+   "name": "Vulgata Hetzenauer",
+   "title": "Biblia Sacra Vulgatae Editionis (Гецнауэр, 1914)",
+   "description": "Вульгата по Сикстино-Климентинскому изданию в редакции Михаэля Гецнауэра (Инсбрук, 1914). Нумерация стихов приведена к синодальной.",
+   "language": "la",
+   "version": "CrossWire VulgHetzenauer 1.0.2",
+   "author": "Бл. Иероним; ред. Michael Hetzenauer (1914)",
+   "source": "CrossWire Bible Society, модуль VulgHetzenauer (https://crosswire.org/sword/modules/) (DistributionLicense в conf-файле модуля)",
+   "license": "Public Domain",
+   "features": {
+    "strongs": false,
+    "headings": false
+   },
+   "versification": "synodal",
+   "url": "vulg-hetzenauer.json",
+   "urlGz": "vulg-hetzenauer.json.gz",
+   "size": 4054563,
+   "sizeGz": 1362948,
+   "scope": [
+    "ot",
+    "nt",
+    "dc"
+   ],
+   "added": "2026-12-15"
   }
  ]
 }
