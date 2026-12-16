@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<base href="../../">
+<meta charset="utf-8">
+<script>(function(){if(document.querySelector('base')||!/^https?:/.test(location.protocol))return;var p=location.pathname,b=document.createElement('base');b.href=/^\/[^/]+\/[0-9a-z]+\/\d+(\/\d+)?\/?$/i.test(p)?'/':p.replace(/[^/]*$/,'');document.head.appendChild(b)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Колос</title>
+<meta name="description" content="Чтение и изучение Библии: переводы, словари Стронга, параллельные места, две панели.">
+<meta name="theme-color" content="#38363a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- Прозрачная строка состояния: тёмная верхняя панель уходит под часы, без чёрной полосы.
+     Под часами — сплошной цвет панели (html и body::before), так что размытие iOS с ним сливается. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Колос">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/orig.css" media="print" onload="this.media='all'">
+<style>html:root{--sat:env(safe-area-inset-top,0px)}html,body{height:100%}/* iOS: приложение прибито ко всем краям экрана, текст доходит до нижнего края */html:root .app{position:fixed;inset:0;height:auto}/* iOS 26 размывает верх экрана: под строкой состояния — сплошной цвет верхней панели, размытие сливается с ним */html:root,html:root body{background:var(--bar)}html:root body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 2px);background:var(--bar);z-index:100;pointer-events:none}</style>
+
+<style>#boot-skel{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;overflow:hidden;background:var(--sk-bg,#fff);transition:opacity .2s}#boot-skel.gone{opacity:0;pointer-events:none}body{margin:0}#boot-skel *{box-sizing:border-box}#boot-skel i{display:block;border-radius:7px;background:rgba(128,128,128,.16);animation:sk-pulse 1.4s ease-in-out infinite}@keyframes sk-pulse{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){#boot-skel i{animation:none}}.sk-top{flex:none;display:flex;align-items:center;gap:16px;height:calc(55px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:var(--sk-bar,#fff);border-bottom:1px solid var(--sk-line,#e7e7e7)}.sk-top i{width:24px;height:24px}.sk-top .sk-name{width:88px;height:18px}.sk-top .sk-space{flex:1}.sk-body{flex:1;display:flex;min-height:0}.sk-side{display:none}.sk-main{flex:1;min-width:0;padding:22px 20px;overflow:hidden}.sk-col{max-width:736px;margin:0 auto}.sk-col .sk-title{width:38%;height:28px;margin:0 0 26px}.sk-v{margin:0 0 22px}.sk-v i{height:14px;margin:0 0 11px}.sk-tabs{flex:none;margin:0 16px calc(12px + env(safe-area-inset-bottom,0px));height:54px;border-radius:27px!important}:root:not(.sk-plain) #boot-skel.ssr .sk-main{overflow:auto}:root:not(.sk-plain) #boot-skel.ssr .sk-col:not(.ssr-col),.sk-plain #boot-skel .ssr-col{display:none}.ssr-h{margin:4px 0 20px;font:600 calc(var(--sk-fs,19px)*1.35)/1.25 var(--sk-font,Georgia,serif);color:var(--sk-text,#121212)}.ssr-t{font-size:var(--sk-fs,19px);line-height:1.65;font-family:var(--sk-font,Georgia,serif);color:var(--sk-text,#121212);overflow-wrap:break-word}.ssr-t sup{margin-right:.3em;font-size:.6em;color:var(--sk-muted,#5f5f5f)}.ssr-t b{display:inline-block;margin:12px 0 6px;font-size:.92em}:root:not(.sk-plain) #boot-skel.ssr .sk-tabs{display:none}@media (min-width: 900px) and (min-height: 560px){.sk-side{display:block;flex:none;width:236px;padding:14px;border-right:1px solid var(--sk-line,#e7e7e7);overflow:hidden}.sk-side i{height:14px;margin:0 0 17px}.sk-side i:nth-child(-n+2){height:38px;border-radius:10px;margin-bottom:10px}.sk-tabs{display:none!important}}</style>
+<script>// Запуск страницы — выполняется в <head> ещё до кода приложения (build.mjs вставляет файл как есть и подставляет
+// __PREFIX__, __FONT_URLS__, __DESK_MQ__; quick.mjs это место не обновляет — нужна полная сборка).
+// 1) нужные шрифты запрашиваются сразу, чтобы текст не переключался на глазах;
+// 2) скелет страницы (skeleton.mjs) убирается, когда готовы и шрифты, и первый экран.
+(function () {
+  var P = "aob.";
+  var URLS = {"PT Serif":"fonts/pt-serif.css","Literata":"fonts/literata.css","Noto Serif":"fonts/noto-serif.css","Lora":"fonts/lora.css","PT Sans":"fonts/pt-sans.css","IBM Plex Sans":"fonts/ibm-plex-sans.css","Inter":"fonts/inter.css"};
+  var root = document.documentElement;
+  var read = function (key) {
+    try {
+      return JSON.parse(localStorage.getItem(P + key)) || {};
+    } catch (e) {
+      return {};
+    }
+  };
+  // цвета выбранной темы с прошлого раза — скелет сразу в них
+  var look = read('bootLook');
+  // приложение здесь уже открывали — заставка обычная, без текста главы с сервера (он — новому человеку, пока ставится перевод)
+  var plain = read('bootstrapped') === true;
+  if (plain) root.classList.add('sk-plain');
+  ['bg', 'bar', 'line', 'text', 'muted', 'font', 'fs'].forEach(function (k) {
+    if (look[k]) root.style.setProperty('--sk-' + k, look[k]);
+  });
+
+  var desk = !!window.matchMedia && window.matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
+  var text = read('settings').fontFamily || 'system';
+  if (desk && text === 'system') text = 'PT Serif'; // как в DesktopShell
+  var need = []; // [семейство, адрес, id]
+  if (URLS[text]) need.push([text, URLS[text]]);
+  if (desk && !/Mac|iPhone|iPad/.test(navigator.platform)) need.push(['Inter', URLS.Inter, 'dk-ui-font']); // шрифт меню на компьютере
+
+  var fontsOk = false;
+  var gotFonts = function () {
+    fontsOk = true;
+  };
+  var sample = 'АБВабвіїєҐўAaBbÄäé0123456789'; // без букв latin-ext (ł): иначе грузится лишний набор каждого начертания
+  var loads = need.map(function (f) {
+    return new Promise(function (done) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.crossOrigin = 'anonymous'; // service worker сохранит шрифт для работы без сети
+      link.href = f[1];
+      if (f[2]) link.id = f[2];
+      link.onerror = done;
+      link.onload = function () {
+        if (!document.fonts) return done();
+        Promise.all(
+          ['400', '700', 'italic 400'].map(function (style) {
+            return document.fonts.load(style + ' 19px "' + f[0] + '"', sample);
+          })
+        ).then(done, done);
+      };
+      document.head.appendChild(link);
+    });
+  });
+  Promise.all(loads).then(gotFonts, gotFonts);
+  setTimeout(gotFonts, 3000); // слабая связь: дольше не ждём
+
+  var start = Date.now();
+  var calm = 0;
+  var timer = setInterval(function () {
+    var skel = document.getElementById('boot-skel');
+    var app = document.getElementById('root');
+    if (!skel || !app) return;
+    // В скелете текст главы с сервера: при первом запуске его не прячем за экраном установки — человек читает,
+    // пока ставится перевод; убираем, когда приложение само показало стихи (или установка не удалась)
+    var ssr = !plain && skel.className.indexOf('ssr') >= 0;
+    var screen = app.querySelector(ssr ? '.verse, .boot-error' : '.verse, .bootstrap');
+    // открыто не чтение стихов (карта, план) — ждём, пока там перестанет грузиться
+    if (!screen && app.querySelector('.pane-slot, .pane') && !app.querySelector('.sk-load')) calm = calm || Date.now();
+    else calm = 0;
+    if ((fontsOk && (screen || (calm && Date.now() - calm > 1200))) || Date.now() - start > (ssr ? 120000 : 8000)) {
+      clearInterval(timer);
+      skel.className = 'gone';
+      setTimeout(function () {
+        skel.parentNode && skel.parentNode.removeChild(skel);
+      }, 240);
+    }
+  }, 50);
+})();
+</script>
+
+</head>
+<body>
+<div id="boot-skel" aria-hidden="true"><div class="sk-top"><i></i><i class="sk-name"></i><i></i><i></i><i class="sk-space" style="visibility:hidden"></i><i></i><i></i><i></i></div><div class="sk-body"><div class="sk-side"><i style="width:100%"></i><i style="width:100%"></i><i style="width:60%"></i><i style="width:45%"></i><i style="width:55%"></i><i style="width:40%"></i><i style="width:62%"></i><i style="width:50%"></i><i style="width:70%"></i><i style="width:38%"></i><i style="width:58%"></i><i style="width:66%"></i><i style="width:48%"></i><i style="width:72%"></i><i style="width:44%"></i><i style="width:60%"></i><i style="width:52%"></i><i style="width:68%"></i><i style="width:40%"></i><i style="width:56%"></i><i style="width:64%"></i><i style="width:46%"></i><i style="width:58%"></i><i style="width:50%"></i></div><div class="sk-main"><div class="sk-col"><i class="sk-title"></i><div class="sk-v"><i style="width:96%"></i><i style="width:58%"></i></div><div class="sk-v"><i style="width:98%"></i><i style="width:91%"></i><i style="width:34%"></i></div><div class="sk-v"><i style="width:93%"></i><i style="width:72%"></i></div><div class="sk-v"><i style="width:97%"></i><i style="width:46%"></i></div><div class="sk-v"><i style="width:95%"></i><i style="width:88%"></i><i style="width:62%"></i></div><div class="sk-v"><i style="width:99%"></i><i style="width:41%"></i></div><div class="sk-v"><i style="width:94%"></i><i style="width:83%"></i></div><div class="sk-v"><i style="width:90%"></i><i style="width:55%"></i></div></div></div></div><i class="sk-tabs"></i></div>
+<div id="root"></div>
+<script>(function(){var J='versions/20261216-102102/app.js',C='versions/20261216-102102/app.css',on=0,ran=0;function run(){if(ran)return;ran=1;var s=document.createElement('script');s.src=J;document.body.appendChild(s)}function go(){if(on)return;on=1;var p=document.createElement('link');p.rel='preload';p.as='script';p.href=J;document.head.appendChild(p);var c=document.createElement('link');c.rel='stylesheet';c.href=C;c.onload=run;c.onerror=run;document.head.appendChild(c);setTimeout(run,15000)}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,500)})()</script>
+</body>
+</html>
