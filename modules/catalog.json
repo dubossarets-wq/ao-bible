@@ -2208,6 +2208,25 @@
    "added": "2026-10-19"
   },
   {
+   "id": "audio-kulakov-prozorovsky",
+   "type": "audio",
+   "name": "Аудио Кулаков (Семёнов-Прозоровский)",
+   "title": "Библия в современном русском переводе — читает Никита Семёнов-Прозоровский",
+   "description": "Перевод Института перевода Библии им. М. П. Кулакова, читает актёр Никита Юрьевич Семёнов-Прозоровский; запись на каждую главу. Подкаст «Библия в современном русском переводе» радио «Голос надежды». Время стихов получено принудительным выравниванием текста с записью (MMS_FA). Озвучены книги: Gen, Exod, Lev, Num, Deut, Josh, Judg, Ruth, 1Sam, 2Sam, 1Kgs, 2Kgs, 1Chr, 2Chr, Ezra, Neh, Esth, Job, Ps, Prov, Eccl, Song, Isa, Jer, Lam, Ezek, Dan, Hos, Joel, Amos, Obad, Jonah, Mic, Nah, Hab, Zeph, Hag, Zech, Mal, Matt, Mark, Luke, John, Acts, Rom, 1Cor, 2Cor, Gal, Eph, Phil, Col, 1Thess, 2Thess, 1Tim, 2Tim, Titus, Phlm, Heb, Jas, 1Pet, 2Pet, 1John, 2John, 3John, Jude, Rev.",
+   "language": "ru",
+   "version": "2024–2025 (подкаст)",
+   "author": "Институт перевода Библии им. М. П. Кулакова; читает Н. Ю. Семёнов-Прозоровский; радио «Голос надежды»",
+   "source": "https://mave.digital/ (подкаст «Библия в современном русском переводе»)",
+   "license": "Озвучка перевода ИПБ размещается с согласия Института перевода Библии им. М. П. Кулакова (договор от 18.12.2026), только для некоммерческого использования в приложении «Колос»",
+   "translation": "kulakov",
+   "versification": "synodal",
+   "url": "audio-kulakov-prozorovsky.json",
+   "urlGz": "audio-kulakov-prozorovsky.json.gz",
+   "size": 556641,
+   "sizeGz": 159995,
+   "added": "2026-12-18"
+  },
+  {
    "id": "vulg-interlinear",
    "type": "bible",
    "name": "Vulg-IL",
