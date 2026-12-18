@@ -2095,6 +2095,25 @@
    "added": "2026-11-30"
   },
   {
+   "id": "ppbes",
+   "type": "dictionary",
+   "name": "ППБЭС",
+   "title": "Полный православный богословский энциклопедический словарь (1913)",
+   "description": "«Полный православный богословский энциклопедический словарь» (СПб.: изд. П. П. Сойкина, [1913], тт. I–II): около 6600 статей о понятиях вероучения, богослужения, церковной истории, библейских лицах и местах. Современная орфография. Ссылки на стихи — в синодальной нумерации.",
+   "language": "ru",
+   "version": "azbyka.ru (12.2026)",
+   "author": "Издательство П. П. Сойкина (составители не указаны); электронный текст — «Азбука веры»",
+   "source": "https://azbyka.ru/otechnik/Spravochniki/polnyj-pravoslavnyj-bogoslovskij-entsiklopedicheskij-slovar-tom-1/",
+   "license": "Public Domain (издано в Российской империи до 1917 г.)",
+   "dictionaryKind": "words",
+   "versification": "synodal",
+   "url": "ppbes.json",
+   "urlGz": "ppbes.json.gz",
+   "size": 9254025,
+   "sizeGz": 2484291,
+   "added": "2026-12-18"
+  },
+  {
    "id": "bible-maps",
    "type": "maps",
    "name": "Карты",
