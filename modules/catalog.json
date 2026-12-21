@@ -1617,8 +1617,8 @@
    "versification": "synodal",
    "url": "kulakov-notes.json",
    "urlGz": "kulakov-notes.json.gz",
-   "size": 1815715,
-   "sizeGz": 486060,
+   "size": 1815716,
+   "sizeGz": 486061,
    "added": "2026-12-18"
   },
   {
@@ -3501,8 +3501,8 @@
    "versification": "synodal",
    "url": "kulakov.json",
    "urlGz": "kulakov.json.gz",
-   "size": 6871447,
-   "sizeGz": 1761068,
+   "size": 6871467,
+   "sizeGz": 1761046,
    "scope": [
     "ot",
     "nt"
